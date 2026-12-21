@@ -10,6 +10,26 @@
 
 @theme {
     --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-editorial: 'Instrument Serif', Georgia, serif;
+    --font-khmer: 'Kantumruy Pro', 'Khmer OS', 'Khmer UI', sans-serif;
+
+    --color-forest: #233e35;
+    --color-honey: #f5bf75;
+    --color-paper: #f6f1e7;
+    --color-sage: #a4b29a;
+    --color-ink: #252a27;
+    --text-hero: clamp(3.25rem, 9.5vw, 7rem);
+    --text-hero--line-height: 0.95;
+    --text-section: clamp(2.25rem, 4.7vw, 4rem);
+    --text-section--line-height: 1;
+    --text-app-heading: 2rem;
+    --text-app-heading--line-height: 1.15;
+    --text-khmer: 1.0625rem;
+    --text-khmer--line-height: 1.8;
+    --radius-control: 0.625rem;
+    --radius-card: 1rem;
+    --radius-modal: 1.25rem;
+    --shadow-card: 0 2px 6px rgb(0 0 0 / 4%), 0 12px 28px rgb(0 0 0 / 5%);
 
     --color-zinc-50: #fafafa;
     --color-zinc-100: #f5f5f5;
@@ -28,8 +48,44 @@
     --color-accent-foreground: var(--color-white);
 }
 
+@theme inline {
+    --color-canvas: var(--ui-background);
+    --color-surface: var(--ui-surface);
+    --color-primary: var(--ui-primary);
+    --color-on-primary: var(--ui-on-primary);
+    --color-foreground: var(--ui-foreground);
+    --color-muted: var(--ui-muted);
+    --color-line: var(--ui-border);
+    --color-control-line: var(--ui-control-border);
+    --color-danger: var(--ui-danger);
+    --color-on-danger: var(--ui-on-danger);
+}
+
 @layer theme {
+    :root {
+        --ui-background: var(--color-paper);
+        --ui-surface: #fffcf6;
+        --ui-primary: var(--color-forest);
+        --ui-on-primary: var(--color-paper);
+        --ui-foreground: var(--color-ink);
+        --ui-muted: #596a60;
+        --ui-border: #ded9cd;
+        --ui-control-border: color-mix(in srgb, var(--ui-muted) 74%, var(--ui-surface));
+        --ui-danger: #973a32;
+        --ui-on-danger: var(--color-paper);
+    }
+
     .dark {
+        --ui-background: #181f1c;
+        --ui-surface: #252e28;
+        --ui-primary: var(--color-honey);
+        --ui-on-primary: var(--color-ink);
+        --ui-foreground: var(--color-paper);
+        --ui-muted: #afb9ad;
+        --ui-border: #39473e;
+        --ui-danger: #f2a299;
+        --ui-on-danger: #351914;
+
         --color-accent: var(--color-white);
         --color-accent-content: var(--color-white);
         --color-accent-foreground: var(--color-neutral-800);
@@ -38,12 +94,43 @@
 
 @layer base {
 
+    :lang(km) {
+        font-family: var(--font-khmer);
+        line-height: 1.8;
+    }
+
     *,
     ::after,
     ::before,
     ::backdrop,
     ::file-selector-button {
         border-color: var(--color-gray-200, currentColor);
+    }
+}
+
+@layer components {
+    .ui-focus {
+        @apply focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary;
+    }
+
+    .ui-control {
+        @apply w-full rounded-control border border-control-line bg-surface px-3 text-base text-foreground placeholder:text-muted aria-invalid:border-danger disabled:cursor-not-allowed disabled:opacity-60 motion-safe:transition-colors motion-safe:duration-200;
+    }
+
+    .ui-progress {
+        @apply block h-2 w-full appearance-none overflow-hidden rounded-full bg-line;
+    }
+
+    .ui-progress::-webkit-progress-bar {
+        background-color: var(--ui-border);
+    }
+
+    .ui-progress::-webkit-progress-value {
+        background-color: var(--ui-primary);
+    }
+
+    .ui-progress::-moz-progress-bar {
+        background-color: var(--ui-primary);
     }
 }
 
