@@ -39,6 +39,8 @@
                             <img src="{{ asset('images/landing/hero-book.webp') }}" alt="" width="1536" height="1024" fetchpriority="high" class="landing-hero-image" data-hero-book>
                         </div>
 
+                        <x-landing.hero-book-prototype />
+
                         <div class="landing-hero-highlight" data-hero-highlight-drift>
                             <x-landing.demo-card icon="pencil" heading="Saved highlight" class="landing-paper-card" data-hero-highlight>
                                 <p class="mt-1 font-editorial"><mark>A smaller, kinder habit builds a deeper understanding.</mark></p>

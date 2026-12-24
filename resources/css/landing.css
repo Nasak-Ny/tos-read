@@ -1,3 +1,5 @@
+@import './hero-book.css';
+
 @layer components {
     .landing-page {
         --landing-dusk: color-mix(in srgb, var(--color-forest) 54%, black);
@@ -213,7 +215,6 @@
     .landing-hero-image {
         width: 100%;
         height: auto;
-        transform: rotate(18deg);
         filter: drop-shadow(0 1rem 1rem rgb(24 20 12 / 27%));
     }
 

@@ -1,15 +1,28 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { animateHeroBook } from './hero-book-motion';
 
 gsap.registerPlugin(ScrollTrigger);
 
-function animateHero(root, hero, desktop) {
+function animateHero(root, hero, desktop, room) {
     const select = gsap.utils.selector(hero);
 
-    gsap.timeline({ defaults: { ease: 'power2.out' } })
+    const entrance = gsap.timeline({ defaults: { ease: 'power2.out' } })
         .from(root.querySelector('[data-landing-nav]'), { opacity: 0, duration: 0.48 }, 0)
         .from(select('[data-hero-line]'), { opacity: 0, y: 24, duration: 0.62, stagger: 0.14 }, 0.12)
-        .from(select('[data-hero-copy]'), { opacity: 0, y: 12, duration: 0.52, stagger: 0.09 }, 0.42)
+        .from(select('[data-hero-copy]'), { opacity: 0, y: 12, duration: 0.52, stagger: 0.09 }, 0.42);
+
+    if (room) {
+        const stopPrototype = animateHeroBook(gsap, hero, desktop);
+
+        if (stopPrototype) {
+            entrance.from(select('[data-hero-book-slide]'), { opacity: 0, y: 14, duration: 0.68 }, 0.18);
+
+            return stopPrototype;
+        }
+    }
+
+    entrance
         .from(select('[data-hero-book]'), { opacity: 0, y: 36, duration: 0.92, clearProps: 'transform' }, 0.21)
         .from(select('[data-hero-highlight]'), { opacity: 0, y: 16, duration: 0.53 }, 0.77)
         .from(select('[data-hero-word]'), { opacity: 0, y: 16, duration: 0.57 }, 1.04);
@@ -18,7 +31,7 @@ function animateHero(root, hero, desktop) {
         defaults: { ease: 'none' },
         scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: 0.45 },
     })
-        .to(select('[data-hero-book-drift]'), { y: desktop ? -78 : -28, rotation: desktop ? -9 : -4 }, 0)
+        .to(select('[data-hero-book-drift]'), { y: desktop ? -78 : -28 }, 0)
         .to(select('[data-hero-highlight-drift]'), { y: desktop ? -48 : -18 }, 0)
         .to(select('[data-hero-word-drift]'), { y: desktop ? -115 : -36 }, 0);
 }
@@ -106,16 +119,18 @@ export function animateLanding(root) {
         media.add({
             motion: '(prefers-reduced-motion: no-preference)',
             desktop: '(min-width: 64rem)',
+            room: '(min-height: 32rem)',
         }, ({ conditions }) => {
             if (!conditions.motion) return;
 
-            const { desktop } = conditions;
-
-            animateHero(root, root.querySelector('[data-landing-hero]'), desktop);
+            const { desktop, room } = conditions;
+            const stopHero = animateHero(root, root.querySelector('[data-landing-hero]'), desktop, room);
             animateLibrary(root.querySelector('[data-landing-library]'), desktop);
             animateNotes(root.querySelector('[data-landing-notes]'), desktop);
             animateVocabulary(root.querySelector('[data-landing-vocabulary]'));
             animateClosing(root.querySelector('[data-landing-closing]'), desktop);
+
+            return stopHero;
         });
     } catch (error) {
         media.revert();
