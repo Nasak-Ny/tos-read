@@ -25,7 +25,7 @@ test('guests see the landing page sections and can reach registration and sign i
         ->assertSee('href="#features"', false)
         ->assertSee('href="#how-it-works"', false)
         ->assertSee('lang="km" dir="auto">ការចង់ដឹងចង់ឃើញ', false)
-        ->assertSee('Keep asking <span lang="km">ហេតុអ្វី</span> as I read.', false);
+        ->assertSee('Keep asking why as I read.', false);
 });
 
 test('the vocabulary notebook can show an entry without a translation', function () {
