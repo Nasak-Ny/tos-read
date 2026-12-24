@@ -3,10 +3,23 @@
 use App\Models\User;
 use Livewire\Livewire;
 
-test('profile page is displayed', function () {
-    $this->actingAs($user = User::factory()->create());
+test('profile settings show personal navigation without account deletion controls', function () {
+    $this->actingAs(User::factory()->create())
+        ->get(route('profile.edit'))
+        ->assertOk()
+        ->assertSee(route('security.edit'))
+        ->assertSee(route('appearance.edit'))
+        ->assertDontSee('/settings/teams')
+        ->assertDontSeeText('Delete account')
+        ->assertDontSee('delete-user-button');
+});
 
-    $this->get(route('profile.edit'))->assertOk();
+test('appearance settings remain available to authenticated readers', function () {
+    $this->actingAs(User::factory()->create())
+        ->get(route('appearance.edit'))
+        ->assertOk()
+        ->assertSeeText('Appearance')
+        ->assertSee('$flux.appearance');
 });
 
 test('profile information can be updated', function () {

@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use Illuminate\Support\Facades\Schema;
 
 test('registration screen can be rendered', function () {
     $response = $this->get(route('register'));
@@ -11,7 +12,7 @@ test('registration screen can be rendered', function () {
         ->assertSee('aria-controls="field-password-confirmation"', false);
 });
 
-test('new users can register', function () {
+test('new users can register without creating a team', function () {
     $response = $this->post(route('register.store'), [
         'name' => 'John Doe',
         'email' => 'test@example.com',
@@ -19,10 +20,13 @@ test('new users can register', function () {
         'password_confirmation' => 'password',
     ]);
 
-    $user = User::where('email', 'test@example.com')->first();
+    $user = User::where('email', 'test@example.com')->firstOrFail();
 
     $response->assertSessionHasNoErrors()
         ->assertRedirect(route('dashboard', absolute: false));
 
-    $this->assertAuthenticated();
+    $this->assertAuthenticatedAs($user);
+    expect($user->hasVerifiedEmail())->toBeFalse()
+        ->and(Schema::hasTable('teams'))->toBeFalse()
+        ->and(Schema::hasColumn('users', 'current_team_id'))->toBeFalse();
 });

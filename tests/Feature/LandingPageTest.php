@@ -36,13 +36,12 @@ test('the vocabulary notebook can show an entry without a translation', function
         ->not->toContain('Khmer translation');
 });
 
-test('signed-in readers can open the dashboard for their current team from the landing page', function () {
+test('signed-in readers can open the personal dashboard from the landing page', function () {
     $user = User::factory()->create();
-    $dashboard = route('dashboard', ['current_team' => $user->currentTeam->slug]);
 
     $this->actingAs($user)->get(route('home'))
         ->assertOk()
-        ->assertSee('href="'.$dashboard.'"', false)
+        ->assertSee('href="'.route('dashboard').'"', false)
         ->assertSee('Open dashboard')
         ->assertDontSee('href="'.route('register').'"', false);
 });

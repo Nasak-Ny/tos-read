@@ -3,10 +3,6 @@
 
     <x-auth-session-status :status="session('status')" />
 
-    @if ($teamInvitation)
-        <x-team-invitation-alert :invitation="$teamInvitation" :action="__('Log in')" />
-    @endif
-
     <x-auth-form :action="route('login.store')" :submit-label="__('Log in')" :loading-label="__('Logging in…')" submit-test="login-button">
         <x-ui.input name="email" :label="__('Email address')" :value="old('email')"
             type="email" required autocomplete="email" placeholder="email@example.com" />
@@ -29,7 +25,7 @@
     @if (Route::has('register'))
         <p class="text-center text-sm text-muted">
             {{ __('Don\'t have an account?') }}
-            <x-auth-link :href="route('register', $teamInvitation ? ['invitation' => $teamInvitation['code']] : [])" data-test="register-link">
+            <x-auth-link :href="route('register')" data-test="register-link">
                 {{ __('Sign up') }}
             </x-auth-link>
         </p>

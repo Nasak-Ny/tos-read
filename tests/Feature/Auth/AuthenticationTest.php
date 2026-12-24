@@ -31,19 +31,32 @@ test('users can authenticate using the login screen', function () {
     $this->assertAuthenticated();
 });
 
-test('passkey login response redirects to the current team dashboard', function () {
+test('password login returns the reader to the requested personal settings page', function () {
     $user = User::factory()->create();
 
-    $request = Request::create(route('login', absolute: false), 'GET', server: [
+    $this->get(route('appearance.edit'))->assertRedirectToRoute('login');
+
+    $this->post(route('login.store'), [
+        'email' => $user->email,
+        'password' => 'password',
+    ])->assertRedirectToRoute('appearance.edit');
+
+    $this->assertAuthenticatedAs($user);
+});
+
+test('passkey login returns the intended URL or the personal dashboard', function (?string $destination) {
+    $request = Request::create(route('passkey.login', absolute: false), 'POST', server: [
         'HTTP_ACCEPT' => 'application/json',
     ]);
-    $request->setLaravelSession($this->app['session.store']);
-    $request->setUserResolver(fn () => $user);
 
-    $jsonResponse = app(PasskeyLoginResponse::class)->toResponse($request);
+    if ($destination !== null) {
+        session()->put('url.intended', route($destination));
+    }
 
-    expect($jsonResponse->getData()->redirect)->toBe(route('dashboard', ['current_team' => $user->personalTeam()->slug]));
-});
+    $response = app(PasskeyLoginResponse::class)->toResponse($request);
+
+    expect($response->getData()->redirect)->toBe(route($destination ?? 'dashboard'));
+})->with([null, 'appearance.edit']);
 
 test('users can not authenticate with invalid password', function () {
     $user = User::factory()->create();

@@ -1,11 +1,6 @@
 @php
     $reader = auth()->user();
-    $team = $reader?->currentTeam ?? $reader?->personalTeam();
-    $accountUrl = match (true) {
-        $team !== null => route('dashboard', ['current_team' => $team->slug]),
-        $reader !== null => route('teams.index'),
-        default => route('register'),
-    };
+    $accountUrl = $reader ? route('dashboard') : route('register');
     $sampleKhmerTranslation = 'ការចង់ដឹងចង់ឃើញ';
 @endphp
 

@@ -50,7 +50,7 @@ test('the two factor screen retains recovery mode after an invalid recovery code
 
     $this->followRedirects = false;
     $this->post(route('two-factor.login.store'), ['recovery_code' => 'recovery-code-1'])
-        ->assertRedirectToRoute('dashboard', ['current_team' => $user->personalTeam()->slug]);
+        ->assertRedirectToRoute('dashboard');
 
     $this->assertAuthenticatedAs($user);
     expect($user->fresh()->recoveryCodes())->not->toContain('recovery-code-1');
@@ -67,7 +67,7 @@ test('an authenticator code completes two factor login', function () {
     ])->assertRedirectToRoute('two-factor.login');
 
     $this->post(route('two-factor.login.store'), ['code' => $authenticator->getCurrentOtp($secret)])
-        ->assertRedirectToRoute('dashboard', ['current_team' => $user->personalTeam()->slug]);
+        ->assertRedirectToRoute('dashboard');
 
     $this->assertAuthenticatedAs($user);
 });
