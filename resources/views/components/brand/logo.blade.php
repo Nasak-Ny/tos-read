@@ -1,4 +1,4 @@
-@props(['variant' => 'horizontal', 'label' => 'Tos Read'])
+@props(['variant' => 'horizontal', 'label' => 'Tos Read', 'appearance' => 'auto'])
 
 @php
     [$filename, $width, $height] = match ($variant) {
@@ -8,6 +8,10 @@
 @endphp
 
 <span role="img" aria-label="{{ $label }}" {{ $attributes->class('inline-block') }}>
-    <img src="{{ asset("images/brand/{$filename}-light.svg") }}" alt="" width="{{ $width }}" height="{{ $height }}" class="block h-auto w-full dark:hidden">
-    <img src="{{ asset("images/brand/{$filename}-dark.svg") }}" alt="" width="{{ $width }}" height="{{ $height }}" class="hidden h-auto w-full dark:block">
+    @if ($appearance === 'dark')
+        <img src="{{ asset("images/brand/{$filename}-dark.svg") }}" alt="" width="{{ $width }}" height="{{ $height }}" class="block h-auto w-full">
+    @else
+        <img src="{{ asset("images/brand/{$filename}-light.svg") }}" alt="" width="{{ $width }}" height="{{ $height }}" class="block h-auto w-full dark:hidden">
+        <img src="{{ asset("images/brand/{$filename}-dark.svg") }}" alt="" width="{{ $width }}" height="{{ $height }}" class="hidden h-auto w-full dark:block">
+    @endif
 </span>

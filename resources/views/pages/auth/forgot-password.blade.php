@@ -1,31 +1,14 @@
 <x-layouts::auth :title="__('Forgot password')">
-    <div class="flex flex-col gap-6">
-        <x-auth-header :title="__('Forgot password')" :description="__('Enter your email to receive a password reset link')" />
+    <x-auth-header :title="__('Forgot password?')" :description="__('Enter your email address and we’ll send you a link to reset your password.')" />
 
-        <!-- Session Status -->
-        <x-auth-session-status class="text-center" :status="session('status')" />
+    <x-auth-session-status :status="session('status')" />
 
-        <form method="POST" action="{{ route('password.email') }}" class="flex flex-col gap-6">
-            @csrf
+    <x-auth-form :action="route('password.email')" :submit-label="__('Send reset link')" :loading-label="__('Sending link…')" submit-test="email-password-reset-link-button">
+        <x-ui.input name="email" :label="__('Email address')" :value="old('email')"
+            type="email" required autocomplete="email" placeholder="email@example.com" />
+    </x-auth-form>
 
-            <!-- Email Address -->
-            <flux:input
-                name="email"
-                :label="__('Email address')"
-                type="email"
-                required
-                autofocus
-                placeholder="email@example.com"
-            />
-
-            <flux:button variant="primary" type="submit" class="w-full" data-test="email-password-reset-link-button">
-                {{ __('Email password reset link') }}
-            </flux:button>
-        </form>
-
-        <div class="space-x-1 rtl:space-x-reverse text-center text-sm text-zinc-400">
-            <span>{{ __('Or, return to') }}</span>
-            <flux:link :href="route('login')" wire:navigate>{{ __('log in') }}</flux:link>
-        </div>
-    </div>
+    <p class="text-center">
+        <x-auth-link :href="route('login')">{{ __('Back to log in') }}</x-auth-link>
+    </p>
 </x-layouts::auth>

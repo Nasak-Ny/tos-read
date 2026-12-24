@@ -5,7 +5,10 @@ use App\Models\User;
 test('registration screen can be rendered', function () {
     $response = $this->get(route('register'));
 
-    $response->assertOk();
+    $response->assertOk()
+        ->assertSeeText('Start your journal.')
+        ->assertSee('aria-controls="field-password"', false)
+        ->assertSee('aria-controls="field-password-confirmation"', false);
 });
 
 test('new users can register', function () {

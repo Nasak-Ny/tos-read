@@ -2,7 +2,9 @@
 
 use App\Models\User;
 use Illuminate\Auth\Events\Verified;
+use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\URL;
 
 test('email verification screen can be rendered', function () {
@@ -19,6 +21,21 @@ test('unverified users are redirected to the email verification prompt', functio
     $response = $this->actingAs($user)->get(route('appearance.edit'));
 
     $response->assertRedirect(route('verification.notice'));
+});
+
+test('resending an email verification link shows confirmation on the verification screen', function () {
+    Notification::fake();
+    $user = User::factory()->unverified()->create();
+
+    $this->actingAs($user)
+        ->from(route('verification.notice'))
+        ->post(route('verification.send'))
+        ->assertRedirectToRoute('verification.notice');
+
+    Notification::assertSentTo($user, VerifyEmail::class);
+
+    $this->get(route('verification.notice'))
+        ->assertSeeText('A new verification link has been sent to your email address.');
 });
 
 test('email can be verified', function () {

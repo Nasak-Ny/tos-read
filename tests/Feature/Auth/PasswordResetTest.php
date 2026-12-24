@@ -35,7 +35,9 @@ test('reset password screen can be rendered', function () {
     Notification::assertSentTo($user, ResetPassword::class, function ($notification) {
         $response = $this->get(route('password.reset', $notification->token));
 
-        $response->assertOk();
+        $response->assertOk()
+            ->assertSee('name="token" value="'.$notification->token.'"', false)
+            ->assertSee(route('password.update'));
 
         return true;
     });

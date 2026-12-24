@@ -1,69 +1,37 @@
-<x-layouts::auth :title="__('Log in')">
-    <div class="flex flex-col gap-6">
-        <x-auth-header :title="__('Log in to your account')" :description="__('Enter your email and password below to log in')" />
+<x-layouts::auth :title="__('Log in')" :editorial-heading="__('Welcome to your next chapter.')">
+    <x-auth-header :title="__('Welcome back.')" :description="__('Log in to your reading journal.')" />
 
-        <!-- Session Status -->
-        <x-auth-session-status class="text-center" :status="session('status')" />
+    <x-auth-session-status :status="session('status')" />
 
-        @if ($teamInvitation)
-            <x-team-invitation-alert :invitation="$teamInvitation" :action="__('Log in')" />
-        @endif
+    @if ($teamInvitation)
+        <x-team-invitation-alert :invitation="$teamInvitation" :action="__('Log in')" />
+    @endif
 
-        <x-passkey-verify />
+    <x-auth-form :action="route('login.store')" :submit-label="__('Log in')" :loading-label="__('Logging in…')" submit-test="login-button">
+        <x-ui.input name="email" :label="__('Email address')" :value="old('email')"
+            type="email" required autocomplete="email" placeholder="email@example.com" />
 
-        <form method="POST" action="{{ route('login.store') }}" class="flex flex-col gap-6">
-            @csrf
+        <x-ui.input name="password" :label="__('Password')" type="password" required autocomplete="current-password" revealable />
 
-            <!-- Email Address -->
-            <flux:input
-                name="email"
-                :label="__('Email address')"
-                :value="old('email')"
-                type="email"
-                required
-                autofocus
-                autocomplete="email"
-                placeholder="email@example.com"
-            />
+        <div class="flex flex-wrap items-center justify-between gap-x-4">
+            <x-ui.checkbox name="remember" :label="__('Remember me')" :checked="(bool) old('remember')" />
 
-            <!-- Password -->
-            <div class="relative">
-                <flux:input
-                    name="password"
-                    :label="__('Password')"
-                    type="password"
-                    required
-                    autocomplete="current-password"
-                    :placeholder="__('Password')"
-                    viewable
-                />
-
-                @if (Route::has('password.request'))
-                    <flux:link class="absolute top-0 text-sm end-0" :href="route('password.request')" wire:navigate>
-                        {{ __('Forgot your password?') }}
-                    </flux:link>
-                @endif
-            </div>
-
-            <!-- Remember Me -->
-            <flux:checkbox name="remember" :label="__('Remember me')" :checked="old('remember')" />
-
-            <div class="flex items-center justify-end">
-                <flux:button variant="primary" type="submit" class="w-full" data-test="login-button">
-                    {{ __('Log in') }}
-                </flux:button>
-            </div>
-        </form>
-
-        <div class="space-x-1 text-sm text-center rtl:space-x-reverse text-zinc-600 dark:text-zinc-400">
-            <span>{{ __('Don\'t have an account?') }}</span>
-            <flux:link
-                :href="$teamInvitation ? route('register', ['invitation' => $teamInvitation['code']]) : route('register')"
-                data-test="register-link"
-                wire:navigate
-            >
-                {{ __('Sign up') }}
-            </flux:link>
+            @if (Route::has('password.request'))
+                <x-auth-link :href="route('password.request')">
+                    {{ __('Forgot password?') }}
+                </x-auth-link>
+            @endif
         </div>
-    </div>
+    </x-auth-form>
+
+    <x-passkey-verify />
+
+    @if (Route::has('register'))
+        <p class="text-center text-sm text-muted">
+            {{ __('Don\'t have an account?') }}
+            <x-auth-link :href="route('register', $teamInvitation ? ['invitation' => $teamInvitation['code']] : [])" data-test="register-link">
+                {{ __('Sign up') }}
+            </x-auth-link>
+        </p>
+    @endif
 </x-layouts::auth>

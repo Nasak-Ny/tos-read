@@ -2,13 +2,18 @@
 
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Js;
 use Laravel\Fortify\Features;
 use Laravel\Passkeys\Contracts\PasskeyLoginResponse;
 
 test('login screen can be rendered', function () {
     $response = $this->get(route('login'));
 
-    $response->assertOk();
+    $response->assertOk()
+        ->assertSeeText('Welcome back.')
+        ->assertSee('aria-controls="field-password"', false)
+        ->assertSee((string) Js::from(route('passkey.login-options')), false)
+        ->assertSee((string) Js::from(route('passkey.login')), false);
 });
 
 test('users can authenticate using the login screen', function () {
@@ -43,12 +48,16 @@ test('passkey login response redirects to the current team dashboard', function 
 test('users can not authenticate with invalid password', function () {
     $user = User::factory()->create();
 
-    $response = $this->post(route('login.store'), [
+    $response = $this->followingRedirects()->from(route('login'))->post(route('login.store'), [
         'email' => $user->email,
         'password' => 'wrong-password',
     ]);
 
-    $response->assertSessionHasErrorsIn('email');
+    $response->assertOk()
+        ->assertSee('aria-describedby="field-email-error"', false)
+        ->assertSee('id="field-email-error"', false)
+        ->assertSeeText(__('auth.failed'))
+        ->assertDontSee('wrong-password');
 
     $this->assertGuest();
 });

@@ -7,6 +7,22 @@ use App\Models\User;
 use Illuminate\Support\Facades\Notification;
 use Livewire\Livewire;
 
+test('invited readers can switch between authentication screens without losing the invitation', function () {
+    $team = Team::factory()->create(['name' => 'Readers Club']);
+    $invitation = TeamInvitation::factory()->for($team)->create();
+    $parameters = ['invitation' => $invitation->code];
+
+    $this->get(route('login', $parameters))
+        ->assertOk()
+        ->assertSeeText('Log in to join the "Readers Club" team.')
+        ->assertSee(route('register', $parameters));
+
+    $this->get(route('register', $parameters))
+        ->assertOk()
+        ->assertSeeText('Register to join the "Readers Club" team.')
+        ->assertSee(route('login', $parameters));
+});
+
 test('team invitations can be created', function () {
     Notification::fake();
 

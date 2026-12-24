@@ -6,6 +6,7 @@
     'label' => null,
     'description' => null,
     'error' => null,
+    'revealable' => false,
 ])
 
 @php
@@ -59,7 +60,22 @@
                 @break
 
             @default
-                <input type="{{ $type }}" {{ $controlAttributes->class('ui-control ui-focus min-h-11 py-2.5') }}>
+                @if ($type === 'password' && $revealable)
+                    <div class="relative" x-data="{ revealed: false }">
+                        <input type="password" x-bind:type="revealed ? 'text' : 'password'"
+                            {{ $controlAttributes->class('ui-control ui-focus min-h-11 py-2.5 pe-12') }}>
+
+                        <button type="button" class="ui-focus absolute inset-y-0 inset-e-0 grid w-11 place-items-center rounded-control text-muted hover:text-primary"
+                            aria-controls="{{ $id }}" aria-pressed="false" x-bind:aria-pressed="revealed"
+                            x-on:click="revealed = !revealed" x-cloak>
+                            <span class="sr-only">{{ __('Show :field', ['field' => Str::lower($label ?? __('password'))]) }}</span>
+                            <x-ui.icon name="eye" class="size-5" x-show="!revealed" />
+                            <x-ui.icon name="eye-off" class="size-5" x-show="revealed" />
+                        </button>
+                    </div>
+                @else
+                    <input type="{{ $type }}" {{ $controlAttributes->class('ui-control ui-focus min-h-11 py-2.5') }}>
+                @endif
         @endswitch
     @endif
 
@@ -68,6 +84,6 @@
     @endif
 
     @if (filled($error))
-        <p id="{{ $id }}-error" class="text-sm font-medium text-danger" role="alert">{{ $error }}</p>
+        <p id="{{ $id }}-error" class="ui-field-error text-sm font-medium text-danger" role="alert">{{ $error }}</p>
     @endif
 </div>

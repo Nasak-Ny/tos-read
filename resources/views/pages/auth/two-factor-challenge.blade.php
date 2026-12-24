@@ -1,101 +1,37 @@
 <x-layouts::auth :title="__('Two-factor authentication')">
-    <div class="flex flex-col gap-6">
-        <div
-            class="relative w-full h-auto"
-            x-cloak
-            x-data="{
-                showRecoveryInput: @js($errors->has('recovery_code')),
-                code: '',
-                recovery_code: '',
-                focusOtp() {
-                    this.$nextTick(() => this.$refs.otp?.querySelector('input')?.focus());
-                },
-                init() {
-                    if (! this.showRecoveryInput) {
-                        this.focusOtp();
-                    }
-                },
-                toggleInput() {
-                    this.showRecoveryInput = !this.showRecoveryInput;
+    @php($useRecoveryCode = $errors->has('recovery_code'))
 
-                    this.code = '';
-                    this.recovery_code = '';
+    <div class="grid gap-6" x-data="{
+        useRecoveryCode: @js($useRecoveryCode),
+        switchCode() {
+            this.useRecoveryCode = !this.useRecoveryCode;
+            this.$nextTick(() => {
+                const field = this.useRecoveryCode ? 'recovery_code' : 'code';
+                this.$root.querySelector('input[name=' + field + ']').focus();
+            });
+        },
+    }">
+        <x-auth-header :title="__('Two-factor authentication')" :description="__('Use your authenticator app or an emergency recovery code to continue.')" />
 
-                    $nextTick(() => {
-                        this.showRecoveryInput
-                            ? this.$refs.recovery_code?.focus()
-                            : this.focusOtp();
-                    });
-                },
-            }"
-        >
-            <div x-show="!showRecoveryInput">
-                <x-auth-header
-                    :title="__('Authentication code')"
-                    :description="__('Enter the authentication code provided by your authenticator application.')"
-                />
+        <x-auth-form :action="route('two-factor.login.store')" :submit-label="__('Continue')" :loading-label="__('Verifying…')">
+            <div x-bind:hidden="useRecoveryCode" @if ($useRecoveryCode) hidden @endif>
+                <x-ui.input name="code" :label="__('Authentication code')" inputmode="numeric" autocomplete="one-time-code"
+                    pattern="[0-9]{6}" maxlength="6" :description="__('Enter the six-digit code from your authenticator app.')"
+                    :required="! $useRecoveryCode" :disabled="$useRecoveryCode"
+                    x-bind:disabled="useRecoveryCode" x-bind:required="!useRecoveryCode" />
             </div>
 
-            <div x-show="showRecoveryInput">
-                <x-auth-header
-                    :title="__('Recovery code')"
-                    :description="__('Please confirm access to your account by entering one of your emergency recovery codes.')"
-                />
+            <div x-bind:hidden="!useRecoveryCode" @unless ($useRecoveryCode) hidden @endunless>
+                <x-ui.input name="recovery_code" :label="__('Recovery code')" autocomplete="off" spellcheck="false"
+                    :description="__('Enter one of the recovery codes you saved when setting up two-factor authentication.')"
+                    :required="$useRecoveryCode" :disabled="! $useRecoveryCode"
+                    x-bind:disabled="!useRecoveryCode" x-bind:required="useRecoveryCode" />
             </div>
+        </x-auth-form>
 
-            <form method="POST" action="{{ route('two-factor.login.store') }}">
-                @csrf
-
-                <div class="space-y-5 text-center">
-                    <div x-show="!showRecoveryInput">
-                        <div class="flex items-center justify-center my-5" x-ref="otp">
-                            <flux:otp
-                                x-model="code"
-                                length="6"
-                                name="code"
-                                label="OTP Code"
-                                label:sr-only
-                                class="mx-auto"
-                             />
-                        </div>
-                    </div>
-
-                    <div x-show="showRecoveryInput">
-                        <div class="my-5">
-                            <flux:input
-                                type="text"
-                                name="recovery_code"
-                                x-ref="recovery_code"
-                                x-bind:required="showRecoveryInput"
-                                autocomplete="one-time-code"
-                                x-model="recovery_code"
-                            />
-                        </div>
-
-                        @error('recovery_code')
-                            <flux:text color="red">
-                                {{ $message }}
-                            </flux:text>
-                        @enderror
-                    </div>
-
-                    <flux:button
-                        variant="primary"
-                        type="submit"
-                        class="w-full"
-                    >
-                        {{ __('Continue') }}
-                    </flux:button>
-                </div>
-
-                <div class="mt-5 space-x-0.5 text-sm leading-5 text-center">
-                    <span class="opacity-50">{{ __('or you can') }}</span>
-                    <div class="inline font-medium underline cursor-pointer opacity-80">
-                        <span x-show="!showRecoveryInput" @click="toggleInput()">{{ __('login using a recovery code') }}</span>
-                        <span x-show="showRecoveryInput" @click="toggleInput()">{{ __('login using an authentication code') }}</span>
-                    </div>
-                </div>
-            </form>
-        </div>
+        <x-ui.button variant="ghost" class="justify-self-center" x-on:click="switchCode()" x-cloak>
+            <span x-show="!useRecoveryCode">{{ __('Use a recovery code') }}</span>
+            <span x-show="useRecoveryCode">{{ __('Use an authentication code') }}</span>
+        </x-ui.button>
     </div>
 </x-layouts::auth>
