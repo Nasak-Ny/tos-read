@@ -4,6 +4,10 @@ import { animateHeroBook } from './hero-book-motion';
 
 gsap.registerPlugin(ScrollTrigger);
 
+window.addEventListener('landing:restore-scroll-history', ({ detail }) => {
+    ScrollTrigger.clearScrollMemory(detail);
+}, { once: true });
+
 function animateHero(root, hero, desktop, room) {
     const select = gsap.utils.selector(hero);
 
@@ -25,7 +29,17 @@ function animateHero(root, hero, desktop, room) {
     entrance
         .from(select('[data-hero-book]'), { opacity: 0, y: 36, duration: 0.92, clearProps: 'transform' }, 0.21)
         .from(select('[data-hero-highlight]'), { opacity: 0, y: 16, duration: 0.53 }, 0.77)
-        .from(select('[data-hero-word]'), { opacity: 0, y: 16, duration: 0.57 }, 1.04);
+        .from(select('[data-hero-word]'), { opacity: 0, y: 16, duration: 0.57 }, 1.04)
+        .from(select('[data-hero-word] [data-vocabulary-definition], [data-hero-word] [data-vocabulary-example]'), {
+            autoAlpha: 0, y: 4, duration: 0.22, stagger: 0.08,
+        }, 1.18);
+
+    const translation = select('[data-hero-word] [data-vocabulary-translation]')[0];
+
+    if (translation) {
+        gsap.set(translation, { autoAlpha: 0, y: 4 });
+        entrance.to(translation, { autoAlpha: 1, y: 0, duration: 0.25 }, 1.52);
+    }
 
     gsap.timeline({
         defaults: { ease: 'none' },
@@ -82,15 +96,21 @@ function animateNotes(section, desktop) {
 
 function animateVocabulary(section) {
     const select = gsap.utils.selector(section);
+    const translation = select('[data-vocabulary-translation]')[0];
 
-    gsap.timeline({
+    const timeline = gsap.timeline({
         defaults: { ease: 'power2.out' },
-        scrollTrigger: { trigger: select('[data-word-source]')[0], start: 'top 88%', once: true },
+        scrollTrigger: { trigger: select('[data-vocabulary-word]')[0], start: 'top 88%', once: true },
     })
-        .from(select('[data-word-source]'), { y: 8, opacity: 0, duration: 0.38 })
-        .from(select('[data-word-arrow]'), { x: -8, opacity: 0, duration: 0.36 }, 0.28)
-        .from(select('[data-word-target]'), { y: 8, opacity: 0, duration: 0.48 }, 0.46)
-        .from(select('[data-word-saved]'), { y: 12, opacity: 0, duration: 0.53 }, 0.82);
+        .from(select('[data-vocabulary-word]'), { y: 8, autoAlpha: 0, duration: 0.38 })
+        .from(select('[data-vocabulary-definition], [data-vocabulary-example], [data-vocabulary-note]'), {
+            y: 8, autoAlpha: 0, duration: 0.32, stagger: 0.13,
+        }, 0.27);
+
+    if (translation) {
+        gsap.set(translation, { autoAlpha: 0, y: 6 });
+        timeline.to(translation, { autoAlpha: 1, y: 0, duration: 0.28 }, 0.88);
+    }
 }
 
 function animateClosing(section, desktop) {

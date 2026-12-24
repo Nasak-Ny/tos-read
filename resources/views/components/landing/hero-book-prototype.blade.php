@@ -24,11 +24,14 @@
                         </div>
                     </div>
 
-                    <div class="hero-book-leaf hero-book-leaf-second" data-hero-leaf="second">
-                        <div class="hero-book-face hero-book-paper hero-book-face-front">
-                            <span class="hero-book-ink-rules"></span>
+                    <div class="hero-book-cover" data-hero-cover>
+                        <div class="hero-book-face hero-book-cover-outside hero-book-face-front">
+                            <img src="{{ asset('images/landing/books/grow.webp') }}" alt="" width="1024" height="1536" decoding="async">
                         </div>
-                        <div class="hero-book-face hero-book-paper hero-book-face-reverse">
+                        <div class="hero-book-face hero-book-cover-inside hero-book-face-reverse">
+                            <span></span>
+                        </div>
+                        <div class="hero-book-face hero-book-paper hero-book-cover-page">
                             <div class="hero-book-print">
                                 <span class="hero-book-running-head">Reading journal</span>
                                 <p class="hero-book-excerpt" data-hero-passage>
@@ -37,32 +40,6 @@
                                 <span class="hero-book-rule-set" aria-hidden="true"></span>
                                 <span class="hero-book-folio">04</span>
                             </div>
-                        </div>
-                        <div class="hero-book-curl" data-hero-curl>
-                            <div class="hero-book-face hero-book-paper hero-book-face-front"></div>
-                            <div class="hero-book-face hero-book-paper hero-book-face-reverse"></div>
-                        </div>
-                    </div>
-
-                    <div class="hero-book-leaf hero-book-leaf-first" data-hero-leaf="first">
-                        <div class="hero-book-face hero-book-paper hero-book-face-front">
-                            <span class="hero-book-ink-rules"></span>
-                        </div>
-                        <div class="hero-book-face hero-book-paper hero-book-face-reverse">
-                            <span class="hero-book-ink-rules"></span>
-                        </div>
-                        <div class="hero-book-curl" data-hero-curl>
-                            <div class="hero-book-face hero-book-paper hero-book-face-front"></div>
-                            <div class="hero-book-face hero-book-paper hero-book-face-reverse"></div>
-                        </div>
-                    </div>
-
-                    <div class="hero-book-cover" data-hero-cover>
-                        <div class="hero-book-face hero-book-cover-outside hero-book-face-front">
-                            <img src="{{ asset('images/landing/books/grow.webp') }}" alt="" width="1024" height="1536" decoding="async">
-                        </div>
-                        <div class="hero-book-face hero-book-cover-inside hero-book-face-reverse">
-                            <span></span>
                         </div>
                     </div>
                 </div>

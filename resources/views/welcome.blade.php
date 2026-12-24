@@ -6,13 +6,35 @@
         $reader !== null => route('teams.index'),
         default => route('register'),
     };
+    $sampleKhmerTranslation = 'ការចង់ដឹងចង់ឃើញ';
 @endphp
 
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
     <head>
+        <script>
+            if (document.readyState === 'loading' && performance.getEntriesByType('navigation')[0]?.type === 'reload') {
+                const previousRestoration = history.scrollRestoration;
+                history.scrollRestoration = 'manual';
+
+                if (location.hash) {
+                    history.replaceState(history.state, '', location.pathname + location.search);
+                }
+
+                window.addEventListener('pageshow', () => {
+                    requestAnimationFrame(() => {
+                        window.scrollTo(0, 0);
+                        history.scrollRestoration = previousRestoration;
+                        window.dispatchEvent(new CustomEvent('landing:restore-scroll-history', {
+                            detail: previousRestoration,
+                        }));
+                    });
+                }, { once: true });
+            }
+        </script>
+
         @include('partials.head', ['title' => 'Read more. Remember more.'])
-        <meta name="description" content="Tos Read is a personal reading journal for your books, notes, and English–Khmer vocabulary.">
+        <meta name="description" content="Tos Read is a personal reading journal for your books, notes, and vocabulary.">
         @vite(['resources/css/landing.css', 'resources/js/landing.js'])
     </head>
     <body class="landing-page bg-canvas font-sans text-foreground antialiased" data-landing>
@@ -28,9 +50,9 @@
                             <span class="block" data-hero-line>Read more.</span>
                             <span class="block" data-hero-line>Remember more.</span>
                         </h1>
-                        <p class="landing-hero-subtitle" data-hero-copy>A home for your books, notes, and new words.</p>
+                        <p class="landing-hero-subtitle" data-hero-copy>Organize your books, capture meaningful ideas, and grow your vocabulary.</p>
                         <div data-hero-copy>
-                            <a href="{{ $accountUrl }}" class="landing-button landing-button-large">{{ $reader ? 'Open dashboard' : 'Start reading' }}</a>
+                            <a href="{{ $accountUrl }}" class="landing-button landing-button-large">{{ $reader ? 'Open dashboard' : 'Start your journal' }}</a>
                         </div>
                     </div>
 
@@ -48,9 +70,7 @@
                         </div>
 
                         <div class="landing-hero-word" data-hero-word-drift>
-                            <x-landing.demo-card icon="book-open" heading="Vocabulary" class="landing-paper-card" data-hero-word>
-                                <p class="mt-1">Curiosity <span aria-hidden="true">—</span> <span lang="km">ការចង់ដឹងចង់ឃើញ</span></p>
-                            </x-landing.demo-card>
+                            <x-landing.vocabulary-preview :compact="true" :khmer-translation="$sampleKhmerTranslation" data-hero-word />
                         </div>
                     </div>
                 </section>
@@ -102,30 +122,10 @@
                     <div class="landing-shell landing-section landing-vocabulary-grid">
                         <div class="landing-section-copy">
                             <h2 id="vocabulary-title" class="landing-heading"><span class="block">Every new word</span> is a discovery.</h2>
-                            <p>Build your personal English–Khmer vocabulary as you read, with clear meanings you can revisit anytime.</p>
+                            <p>Capture new words, understand their meanings, and make them part of your everyday vocabulary.</p>
                         </div>
 
-                        <figure class="landing-translation">
-                            <figcaption class="landing-translation-caption">Translation preview</figcaption>
-                            <div class="landing-translation-fields">
-                                <dl class="landing-translation-grid">
-                                    <div data-word-source>
-                                        <dt>English</dt>
-                                        <dd>Curiosity</dd>
-                                    </div>
-                                    <div data-word-target>
-                                        <dt>Khmer</dt>
-                                        <dd lang="km">ការចង់ដឹងចង់ឃើញ</dd>
-                                    </div>
-                                </dl>
-                                <div class="landing-translation-arrow" aria-hidden="true" data-word-arrow>
-                                    <x-ui.icon name="arrow-right" class="size-6" />
-                                </div>
-                            </div>
-                            <x-landing.demo-card icon="bookmark" heading="Saved vocabulary" class="landing-saved-word" data-word-saved>
-                                <p>Curiosity <span aria-hidden="true">—</span> <span lang="km">ការចង់ដឹងចង់ឃើញ</span></p>
-                            </x-landing.demo-card>
-                        </figure>
+                        <x-landing.vocabulary-preview :khmer-translation="$sampleKhmerTranslation" />
                     </div>
                 </section>
 
@@ -133,7 +133,7 @@
                     <div class="landing-shell landing-section landing-closing-grid">
                         <div class="landing-section-copy" data-closing-copy>
                             <h2 id="closing-title" class="landing-heading"><span class="block">Make every</span> page count.</h2>
-                            <p>A personal space to read, reflect, and grow your vocabulary.</p>
+                            <p>A personal space to log your reading, reflect, and grow your vocabulary.</p>
                             <a href="{{ $accountUrl }}" class="landing-button landing-button-large landing-button-honey">{{ $reader ? 'Open dashboard' : 'Create your account' }}</a>
                         </div>
 

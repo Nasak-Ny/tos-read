@@ -22,19 +22,6 @@ function moveCardFromPage(timeline, card, anchor, start) {
     }, start);
 }
 
-function turnPage(timeline, leaf, restingDepth, start) {
-    const curl = leaf.querySelector('[data-hero-curl]');
-
-    timeline
-        .set(leaf, { '--hero-leaf-fold': '22%' }, start)
-        .set(curl, { visibility: 'visible' }, start)
-        .to(leaf, { rotationY: -180, z: restingDepth, duration: 0.54, ease: 'sine.inOut' }, start)
-        .to(curl, { rotationY: -31, duration: 0.22, ease: 'sine.out' }, start)
-        .to(curl, { rotationY: 0, duration: 0.28, ease: 'sine.inOut' }, start + 0.25)
-        .set(leaf, { '--hero-leaf-fold': '0%' }, start + 0.54)
-        .set(curl, { visibility: 'hidden' }, start + 0.54);
-}
-
 export function animateHeroBook(gsap, hero, desktop) {
     const prototype = hero.querySelector('[data-hero-prototype]');
 
@@ -61,8 +48,6 @@ export function animateHeroBook(gsap, hero, desktop) {
             const slide = model('[data-hero-book-slide]')[0];
             const passage = model('[data-hero-passage]')[0];
             const keyword = model('[data-hero-keyword]')[0];
-            const firstLeaf = model('[data-hero-leaf="first"]')[0];
-            const secondLeaf = model('[data-hero-leaf="second"]')[0];
             const highlight = art.querySelector('[data-hero-highlight]');
             const vocabulary = art.querySelector('[data-hero-word]');
             const pin = desktop ? hero : art;
@@ -78,8 +63,8 @@ export function animateHeroBook(gsap, hero, desktop) {
                         ? 'top top'
                         : 'top ' + Math.max(24, Math.round((window.innerHeight - art.offsetHeight) * 0.44)) + 'px',
                     end: () => '+=' + Math.round(desktop
-                        ? gsap.utils.clamp(730, 1150, window.innerHeight * 1.11)
-                        : gsap.utils.clamp(500, 720, window.innerHeight * 0.86)),
+                        ? gsap.utils.clamp(490, 770, window.innerHeight * 0.74)
+                        : gsap.utils.clamp(335, 480, window.innerHeight * 0.57)),
                     scrub: 0.42,
                     anticipatePin: 1,
                     invalidateOnRefresh: true,
@@ -90,19 +75,25 @@ export function animateHeroBook(gsap, hero, desktop) {
                 .to(art.querySelector('[data-hero-cue]'), { autoAlpha: 0, duration: 0.18 }, 0.08)
                 .to(model('[data-hero-cover]'), { rotationY: -180, z: -4, duration: 0.72, ease: 'sine.inOut' }, 0.04)
                 .to(slide, { xPercent: 0, duration: 0.72, ease: 'sine.inOut' }, 0.04)
-                .to(model('[data-hero-shadow]'), { scaleX: 1, duration: 0.7, ease: 'sine.inOut' }, 0.04);
+                .to(model('[data-hero-shadow]'), { scaleX: 1, duration: 0.7, ease: 'sine.inOut' }, 0.04)
+                .to(passage, { '--hero-highlight-size': '100%', duration: 0.34, ease: 'power1.inOut' }, 0.84)
+                .to(keyword, { '--hero-word-line': '100%', duration: 0.25 }, 1.26);
 
-            turnPage(timeline, firstLeaf, 2, 0.83);
-            turnPage(timeline, secondLeaf, 5, 1.4);
+            moveCardFromPage(timeline, highlight, passage, 1.09);
+            moveCardFromPage(timeline, vocabulary, keyword, 1.44);
 
-            timeline
-                .to(passage, { '--hero-highlight-size': '100%', duration: 0.34, ease: 'power1.inOut' }, 1.99)
-                .to(keyword, { '--hero-word-line': '100%', duration: 0.25 }, 2.41);
+            timeline.from(vocabulary.querySelectorAll('[data-vocabulary-definition], [data-vocabulary-example]'), {
+                autoAlpha: 0, y: 4, duration: 0.22, stagger: 0.08,
+            }, 1.59);
 
-            moveCardFromPage(timeline, highlight, passage, 2.24);
-            moveCardFromPage(timeline, vocabulary, keyword, 2.59);
+            const translation = vocabulary.querySelector('[data-vocabulary-translation]');
 
-            timeline.to(scene, { y: -9, duration: 0.42, ease: 'none' }, 3.03);
+            if (translation) {
+                gsap.set(translation, { autoAlpha: 0, y: 5 });
+                timeline.to(translation, { autoAlpha: 1, y: 0, duration: 0.23 }, 1.92);
+            }
+
+            timeline.to(scene, { y: -9, duration: 0.42, ease: 'none' }, 1.88);
         });
     } catch (error) {
         reset();

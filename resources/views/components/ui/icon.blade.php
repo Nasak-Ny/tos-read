@@ -26,6 +26,10 @@
         @case('moon')
             <path d="M20.9 14.1A9 9 0 1 1 9.9 3.1a7 7 0 0 0 11 11Z" />
             @break
+        @case('monitor')
+            <rect x="3" y="4" width="18" height="13" rx="2" />
+            <path d="M12 17v4m-4 0h8" />
+            @break
         @case('pencil')
             <path d="m15 5 4 4M4 16 16 4a3 3 0 0 1 4 4L8 20l-5 1z" />
             @break

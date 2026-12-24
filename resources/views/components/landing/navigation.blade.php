@@ -18,15 +18,30 @@
             <a href="{{ $accountUrl }}" class="landing-button">{{ $signedIn ? 'Dashboard' : 'Get started' }}</a>
         </div>
 
-        <div class="landing-theme" data-landing-theme hidden>
-            <x-ui.icon name="sun" class="pointer-events-none absolute size-5 dark:hidden" />
-            <x-ui.icon name="moon" class="pointer-events-none absolute hidden size-5 dark:block" />
-            <select aria-label="Color theme" class="ui-focus h-11 w-11 cursor-pointer appearance-none rounded-control bg-transparent text-transparent">
-                <option value="system">System</option>
-                <option value="light">Light</option>
-                <option value="dark">Dark</option>
-            </select>
-        </div>
+        <details class="landing-theme" data-landing-theme hidden x-data
+            @click.outside="$el.open = false"
+            @keydown.escape.stop="if ($el.open) { $el.open = false; $el.querySelector('summary').focus() }"
+            @focusout="if ($event.relatedTarget && ! $el.contains($event.relatedTarget)) $el.open = false">
+            <summary class="landing-theme-trigger ui-focus" aria-label="Color theme">
+                <x-ui.icon name="sun" class="size-5 dark:hidden" />
+                <x-ui.icon name="moon" class="hidden size-5 dark:block" />
+            </summary>
+
+            <fieldset class="landing-theme-panel">
+                <legend class="sr-only">Color theme</legend>
+
+                @foreach (['system' => 'monitor', 'light' => 'sun', 'dark' => 'moon'] as $theme => $icon)
+                    <label class="block cursor-pointer">
+                        <input type="radio" name="landing-theme" value="{{ $theme }}" class="peer sr-only" @checked($theme === 'system')>
+                        <span class="landing-theme-option peer-checked:bg-primary/10 peer-checked:text-primary peer-focus-visible:outline-2 peer-focus-visible:-outline-offset-2 peer-focus-visible:outline-primary">
+                            <x-ui.icon :name="$icon" class="size-4" />
+                            <span class="flex-1">{{ ucfirst($theme) }}</span>
+                            <x-ui.icon name="check" class="landing-theme-check size-4" />
+                        </span>
+                    </label>
+                @endforeach
+            </fieldset>
+        </details>
 
         <details class="relative md:hidden" x-data @keydown.escape="$el.open = false; $el.querySelector('summary').focus()" @click.outside="$el.open = false">
             <summary class="landing-menu-toggle ui-focus">

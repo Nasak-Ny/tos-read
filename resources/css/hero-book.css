@@ -63,8 +63,7 @@
 
     .hero-book-back,
     .hero-book-cover,
-    .hero-book-reading-page,
-    .hero-book-leaf {
+    .hero-book-reading-page {
         position: absolute;
         top: 0;
         bottom: 0;
@@ -116,14 +115,10 @@
         transform-origin: center bottom;
     }
 
-    .hero-book-cover,
-    .hero-book-leaf {
-        transform-origin: left center;
-        transform-style: preserve-3d;
-    }
-
     .hero-book-cover {
         transform: translateZ(calc(var(--hero-book-depth) + 4px));
+        transform-origin: left center;
+        transform-style: preserve-3d;
     }
 
     .hero-book-face {
@@ -169,23 +164,11 @@
         background: linear-gradient(90deg, transparent 80%, rgb(57 42 21 / 16%)), var(--hero-book-ivory) var(--hero-paper-texture) center / 115% 109%;
     }
 
-    .hero-book-reading-page,
-    .hero-book-leaf {
+    .hero-book-reading-page {
         top: 1.3%;
         bottom: 1.3%;
         width: 48%;
-    }
-
-    .hero-book-reading-page {
         transform: translateZ(calc(var(--hero-book-depth) - 4px));
-    }
-
-    .hero-book-leaf-first {
-        transform: translateZ(calc(var(--hero-book-depth) + 1px));
-    }
-
-    .hero-book-leaf-second {
-        transform: translateZ(calc(var(--hero-book-depth) - 1px));
     }
 
     .hero-book-paper {
@@ -195,44 +178,16 @@
         box-shadow: inset 0 1px rgb(255 255 255 / 60%), inset 0 -1px rgb(108 83 40 / 24%);
     }
 
-    .hero-book-leaf .hero-book-face-reverse {
+    .hero-book-cover-page {
+        inset: 1.3% auto 1.3% 0;
+        width: calc(100% * 48 / 49);
         background-image: linear-gradient(270deg, rgb(59 42 19 / 24%), transparent 13% 85%, rgb(112 85 42 / 8%)), var(--hero-paper-texture);
+        transform: rotateY(180deg) translateZ(9.55px);
     }
 
-    .hero-book-leaf > .hero-book-face-front {
-        clip-path: inset(0 var(--hero-leaf-fold, 0%) 0 0);
-    }
-
-    .hero-book-leaf > .hero-book-face-reverse {
-        clip-path: inset(0 0 0 var(--hero-leaf-fold, 0%));
-    }
-
-    .hero-book-curl {
-        position: absolute;
-        inset: 0 0 0 77.8%;
-        transform-origin: left center;
-        transform-style: preserve-3d;
-        visibility: hidden;
-    }
-
-    .hero-book-curl .hero-book-face-front {
-        background-position: right center;
-    }
-
-    .hero-book-curl .hero-book-face-reverse {
-        background-position: left center;
-    }
-
-    .hero-book-ink-rules,
     .hero-book-rule-set {
         display: block;
         background: repeating-linear-gradient(transparent 0 0.28rem, rgb(54 43 26 / 29%) 0.28rem 0.33rem, transparent 0.33rem 0.57rem);
-    }
-
-    .hero-book-ink-rules {
-        position: absolute;
-        inset: 15% 10% 16%;
-        mask-image: linear-gradient(90deg, black 71%, transparent 89%);
     }
 
     .hero-book-print {
@@ -245,7 +200,7 @@
         line-height: 1.15;
     }
 
-    .hero-book-leaf-second .hero-book-face-reverse > .hero-book-print {
+    .hero-book-cover-page .hero-book-print {
         inset-inline-start: 16%;
         inset-inline-end: 12%;
     }
@@ -315,13 +270,13 @@
     }
 
     [data-hero-enhanced] .landing-hero-highlight {
-        top: 4%;
+        top: calc(4% - 0.65rem);
         left: 0;
     }
 
     [data-hero-enhanced] .landing-hero-word {
-        right: 0;
-        bottom: 4%;
+        right: -0.375rem;
+        bottom: calc(4% - 0.8rem);
     }
 
     @media (min-width: 64rem) {
@@ -330,12 +285,14 @@
         }
 
         [data-hero-enhanced] .landing-hero-highlight {
-            top: 12%;
+            top: calc(12% - 0.85rem);
         }
 
         [data-hero-enhanced] .landing-hero-word {
-            right: -1%;
-            bottom: 9%;
+            --vocabulary-outset: clamp(5.6rem, 5.6rem + (100vw - 100rem) / 4, 9.6rem);
+            --hero-gutter: max(clamp(1.25rem, 4.5vw, 4rem), (100vw - 82rem) / 2);
+            right: max(calc(-1% - var(--vocabulary-outset)), calc(1rem - var(--hero-gutter)));
+            bottom: calc(9% - clamp(1.4rem, 4rem - 3vw, 2rem));
         }
     }
 
@@ -345,11 +302,11 @@
         }
 
         [data-hero-enhanced] .landing-hero-highlight {
-            top: 0;
+            top: clamp(-2rem, calc(36vw - 9.25rem), -0.5rem);
         }
 
         [data-hero-enhanced] .landing-hero-word {
-            bottom: 0;
+            bottom: -0.3rem;
         }
     }
 }
