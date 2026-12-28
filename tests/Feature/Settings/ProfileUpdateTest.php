@@ -19,7 +19,13 @@ test('appearance settings remain available to authenticated readers', function (
         ->get(route('appearance.edit'))
         ->assertOk()
         ->assertSeeText('Appearance')
-        ->assertSee('$flux.appearance');
+        ->assertSeeText('System')
+        ->assertSeeText('Light')
+        ->assertSeeText('Dark')
+        ->assertSee('name="appearance"', false)
+        ->assertSee('value="system"', false)
+        ->assertSee('value="light"', false)
+        ->assertSee('value="dark"', false);
 });
 
 test('profile information can be updated', function () {

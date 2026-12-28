@@ -1,36 +1,56 @@
-@fluxAppearance
+<style>
+    :root.dark { color-scheme: dark; }
+    [x-cloak] { display: none !important; }
+</style>
 
 <script data-navigate-once>
     (() => {
-        const applyAppearance = window.Flux.applyAppearance;
+        // Keep the original preference key so existing readers retain their choice.
+        const key = 'flux.appearance';
+        const system = matchMedia('(prefers-color-scheme: dark)');
 
-        function applySavedAppearance() {
-            let preference;
+        function savedMode() {
             try {
-                preference = localStorage.getItem('flux.appearance');
+                const value = localStorage.getItem(key);
+                if (value === 'light' || value === 'dark') return value;
             } catch {}
 
-            applyAppearance(['light', 'dark'].includes(preference) ? preference : 'system');
+            return 'system';
         }
 
-        document.addEventListener('livewire:navigated', applySavedAppearance);
+        function apply(mode) {
+            document.documentElement.classList.toggle('dark', mode === 'dark' || (mode === 'system' && system.matches));
+        }
 
-        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
-            if (window.Flux.appearance === undefined) {
-                applySavedAppearance();
-            }
+        let mode = savedMode();
+        apply(mode);
+
+        document.addEventListener('alpine:init', () => {
+            Alpine.store('appearance', {
+                get preference() {
+                    return this.mode;
+                },
+                set preference(value) {
+                    this.mode = value;
+                    apply(value);
+                    try {
+                        if (value === 'system') localStorage.removeItem(key);
+                        else localStorage.setItem(key, value);
+                    } catch {}
+                },
+                mode,
+            });
         });
 
-        window.addEventListener('storage', ({ key, newValue }) => {
-            if (key !== 'flux.appearance' && key !== null) return;
+        function sync() {
+            mode = savedMode();
+            if (window.Alpine?.store('appearance')) Alpine.store('appearance').mode = mode;
+            apply(mode);
+        }
 
-            const appearance = ['light', 'dark'].includes(newValue) ? newValue : 'system';
-
-            if (window.Flux.appearance === undefined) {
-                applyAppearance(appearance);
-            } else {
-                window.Flux.appearance = appearance;
-            }
-        });
+        document.addEventListener('livewire:navigated', sync);
+        window.addEventListener('pageshow', event => { if (event.persisted) sync(); });
+        window.addEventListener('storage', event => { if ([key, null].includes(event.key)) sync(); });
+        system.addEventListener('change', () => apply(window.Alpine?.store('appearance')?.mode ?? mode));
     })();
 </script>

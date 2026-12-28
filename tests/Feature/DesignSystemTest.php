@@ -37,3 +37,13 @@ test('a field keeps its Livewire binding and accessible validation attributes', 
         'id="contact-error"',
     );
 });
+
+test('book previews support a dynamic cover, page thickness, and a coverless fallback', function () {
+    $html = Blade::render('<x-ui.book-card title="A personal book" author="Lina" cover="/cover.webp" :thickness="18" :progress="42" :total="100" />');
+
+    expect($html)->toContain('src="/cover.webp"', 'A personal book', 'Lina', '18px', '<progress', '42%');
+
+    $fallback = Blade::render('<x-ui.book title="No image" />');
+
+    expect($fallback)->toContain('No image', 'book-fallback')->not->toContain('src=""');
+});

@@ -2,6 +2,46 @@
 
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" {{ $attributes->class('shrink-0') }}>
     @switch($name)
+        @case('chevron-up')
+            <path d="m6 15 6-6 6 6" />
+            @break
+        @case('home')
+            <path d="m2 11 10-9 10 9m-18-1v11h6v-7h4v7h6V10" />
+            @break
+        @case('settings')
+            <path d="m9 4 .6-2h4.8l.6 2 2.5 1.5 2-.5 2.4 4-1.7 1.5v3L22 15l-2.5 4-2-.5L15 20l-.6 2H9.6L9 20l-2.5-1.5-2 .5L2 15l1.8-1.5v-3L2 9l2.5-4 2 .5Z" />
+            <circle cx="12" cy="12" r="3.5" />
+            @break
+        @case('panel-left')
+            <rect x="2.5" y="4" width="19" height="16" rx="2" /><path d="M9 4v16" />
+            @break
+        @case('chevron-right')
+            <path d="m9 6 6 6-6 6" />
+            @break
+        @case('more')
+            <path stroke-width="3.5" d="M5 12h.01M12 12h.01M19 12h.01" />
+            @break
+        @case('user')
+            <circle cx="12" cy="7" r="4" /><path d="M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2" />
+            @break
+        @case('logout')
+            <path d="M10 4H4v16h6m-1-8h12m-5-5 5 5-5 5" />
+            @break
+        @case('shield')
+            <path d="M12 2 4 5v6c0 5 3 8 8 11 5-3 8-6 8-11V5Z M9 12l2 2 4-5" />
+            @break
+        @case('notebook')
+            <rect x="5" y="3" width="15" height="18" rx="2" /><path d="M3 7h4m-4 5h4m-4 5h4m3-9h6m-6 4h4" />
+            @break
+        @case('trash')
+            <path d="M3 6h18M9 6V3h6v3m-10 0 1 15h12l1-15M10 10v7m4-7v7" />
+            @break
+        @case('close')
+            <path d="m5 5 14 14M5 19 19 5" />
+            @break
+        @case('copy')
+            <rect x="8" y="8" width="13" height="13" rx="2" /><path d="M16 5V3H3v13h2" />
+            @break
         @case('arrow-right')
             <path d="M4 12h15m-6-6 6 6-6 6" />
             @break

@@ -18,9 +18,11 @@ new class extends Component {
     #[Locked]
     public string $manualSetupKey = '';
 
+    #[Locked]
     public bool $showVerificationStep = false;
 
-    public bool $setupComplete = false;
+    #[Locked]
+    public bool $showSetup = false;
 
     #[Validate('required|string|size:6', onUpdate: false)]
     public string $code = '';
@@ -36,6 +38,8 @@ new class extends Component {
     #[On('start-two-factor-setup')]
     public function startTwoFactorSetup(): void
     {
+        $this->resetErrorBag();
+
         if (auth()->user()->hasEnabledTwoFactorAuthentication()) {
             $this->dispatch('two-factor-enabled');
 
@@ -46,6 +50,7 @@ new class extends Component {
         $enableTwoFactorAuthentication(auth()->user());
 
         $this->loadSetupData();
+        $this->showSetup = true;
     }
 
     /**
@@ -95,8 +100,6 @@ new class extends Component {
 
         $confirmTwoFactorAuthentication(auth()->user(), $this->code);
 
-        $this->setupComplete = true;
-
         $this->closeModal();
 
         $this->dispatch('two-factor-enabled');
@@ -122,7 +125,7 @@ new class extends Component {
             'manualSetupKey',
             'qrCodeSvg',
             'showVerificationStep',
-            'setupComplete',
+            'showSetup',
         );
 
         $this->resetErrorBag();
@@ -134,14 +137,6 @@ new class extends Component {
     #[Computed]
     public function modalConfig(): array
     {
-        if ($this->setupComplete) {
-            return [
-                'title' => __('Two-factor authentication enabled'),
-                'description' => __('Two-factor authentication is now enabled. Scan the QR code or enter the setup key in your authenticator app.'),
-                'buttonText' => __('Close'),
-            ];
-        }
-
         if ($this->showVerificationStep) {
             return [
                 'title' => __('Verify authentication code'),
@@ -158,159 +153,62 @@ new class extends Component {
     }
 }; ?>
 
-<flux:modal
-    name="two-factor-setup-modal"
-    class="max-w-md md:min-w-md"
-    @close="closeModal"
->
-        <div class="space-y-6">
-            <div class="flex flex-col items-center space-y-4">
-                <div class="p-0.5 w-auto rounded-full border border-stone-100 dark:border-stone-600 bg-white dark:bg-stone-800 shadow-sm">
-                    <div class="p-2.5 rounded-full border border-stone-200 dark:border-stone-600 overflow-hidden bg-stone-100 dark:bg-stone-200 relative">
-                        <div class="flex items-stretch absolute inset-0 w-full h-full divide-x [&>div]:flex-1 divide-stone-200 dark:divide-stone-300 justify-around opacity-50">
-                            @for ($i = 1; $i <= 5; $i++)
-                                <div></div>
-                            @endfor
-                        </div>
+<div>
+    <x-ui.dialog id="two-factor-setup" :heading="$this->modalConfig['title']" visible="$wire.showSetup" close="$wire.closeModal()">
+        <p class="settings-copy">{{ $this->modalConfig['description'] }}</p>
 
-                        <div class="flex flex-col items-stretch absolute w-full h-full divide-y [&>div]:flex-1 inset-0 divide-stone-200 dark:divide-stone-300 justify-around opacity-50">
-                            @for ($i = 1; $i <= 5; $i++)
-                                <div></div>
-                            @endfor
-                        </div>
+        @if ($showVerificationStep)
+            <form wire:submit="confirmTwoFactor" class="grid gap-5" wire:key="verify-authenticator"
+                x-data x-init="$nextTick(() => $el.querySelector('input')?.focus())">
+                <x-ui.input name="code" wire:model="code" :label="__('Authentication code')" autocomplete="one-time-code"
+                    inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required class="text-center font-mono tracking-[0.35em]" />
 
-                        <flux:icon.qr-code class="relative z-20 dark:text-accent-foreground"/>
-                    </div>
+                <div class="flex flex-wrap justify-between gap-2">
+                    <x-ui.button variant="secondary" wire:click="resetVerification" loading-target="resetVerification">{{ __('Back') }}</x-ui.button>
+                    <x-ui.button type="submit" loading-target="confirmTwoFactor">{{ __('Confirm') }}</x-ui.button>
                 </div>
-
-                <div class="space-y-2 text-center">
-                    <flux:heading size="lg">{{ $this->modalConfig['title'] }}</flux:heading>
-                    <flux:text>{{ $this->modalConfig['description'] }}</flux:text>
-                </div>
-            </div>
-
-            @if ($showVerificationStep)
-                <div class="space-y-6">
-                    <div
-                        class="flex flex-col items-center space-y-3 justify-center"
-                        x-data
-                        x-init="$nextTick(() => $el.querySelector('input')?.focus())"
-                    >
-                        <flux:otp
-                            name="code"
-                            wire:model="code"
-                            length="6"
-                            label="OTP Code"
-                            label:sr-only
-                            class="mx-auto"
-                        />
-                    </div>
-
-                    <div class="flex items-center space-x-3">
-                        <flux:button
-                            variant="outline"
-                            class="flex-1"
-                            wire:click="resetVerification"
-                        >
-                            {{ __('Back') }}
-                        </flux:button>
-
-                        <flux:button
-                            variant="primary"
-                            class="flex-1"
-                            wire:click="confirmTwoFactor"
-                            x-bind:disabled="$wire.code.length < 6"
-                        >
-                            {{ __('Confirm') }}
-                        </flux:button>
-                    </div>
-                </div>
-            @else
+            </form>
+        @else
+            <div wire:key="scan-authenticator" class="grid min-w-0 gap-5">
                 @error('setupData')
-                    <flux:callout variant="danger" icon="x-circle" heading="{{ $message }}"/>
+                    <p role="alert" class="text-sm text-danger">{{ $message }}</p>
                 @enderror
 
-                <div class="flex justify-center">
-                    <div class="relative w-64 overflow-hidden border rounded-lg border-stone-200 dark:border-stone-700 aspect-square">
-                        @empty($qrCodeSvg)
-                            <div class="absolute inset-0 flex items-center justify-center bg-white dark:bg-stone-700 animate-pulse">
-                                <flux:icon.loading/>
-                            </div>
-                        @else
-                            <div x-data class="flex items-center justify-center h-full p-4">
-                                <div
-                                    class="bg-white p-3 rounded"
-                                    :style="($flux.appearance === 'dark' || ($flux.appearance === 'system' && $flux.dark)) ? 'filter: invert(1) brightness(1.5)' : ''"
-                                >
-                                    {!! $qrCodeSvg !!}
-                                </div>
-                            </div>
-                        @endempty
-                    </div>
-                </div>
-
-                <div>
-                    <flux:button
-                        :disabled="$errors->has('setupData')"
-                        variant="primary"
-                        class="w-full"
-                        wire:click="showVerificationIfNecessary"
-                    >
-                        {{ $this->modalConfig['buttonText'] }}
-                    </flux:button>
-                </div>
-
-                <div class="space-y-4">
-                    <div class="relative flex items-center justify-center w-full">
-                        <div class="absolute inset-0 w-full h-px top-1/2 bg-stone-200 dark:bg-stone-600"></div>
-                        <span class="relative px-2 text-sm bg-white dark:bg-stone-800 text-stone-600 dark:text-stone-400">
-                            {{ __('or, enter the code manually') }}
-                        </span>
+                @if ($qrCodeSvg)
+                    <div class="mx-auto aspect-square w-full max-w-52 rounded-control bg-white p-3 text-black [&>svg]:size-full" role="img" aria-label="{{ __('Authenticator setup QR code') }}">
+                        {!! $qrCodeSvg !!}
                     </div>
 
-                    <div
-                        class="flex items-center space-x-2"
-                        x-data="{
-                            copied: false,
-                            async copy() {
-                                try {
-                                    await navigator.clipboard.writeText('{{ $manualSetupKey }}');
-                                    this.copied = true;
-                                    setTimeout(() => this.copied = false, 1500);
-                                } catch (e) {
-                                    console.warn('Could not copy to clipboard');
-                                }
-                            }
-                        }"
-                    >
-                        <div class="flex items-stretch w-full border rounded-xl dark:border-stone-700">
-                            @empty($manualSetupKey)
-                                <div class="flex items-center justify-center w-full p-3 bg-stone-100 dark:bg-stone-700">
-                                    <flux:icon.loading variant="mini"/>
-                                </div>
-                            @else
-                                <input
-                                    type="text"
-                                    readonly
-                                    value="{{ $manualSetupKey }}"
-                                    class="w-full p-3 bg-transparent outline-none text-stone-900 dark:text-stone-100"
-                                />
-
-                                <button
-                                    @click="copy()"
-                                    class="px-3 transition-colors border-l cursor-pointer border-stone-200 dark:border-stone-600"
-                                >
-                                    <flux:icon.document-duplicate x-show="!copied" variant="outline"></flux:icon>
-                                    <flux:icon.check
-                                        x-show="copied"
-                                        variant="solid"
-                                        class="text-green-500"
-                                    ></flux:icon>
-                                </button>
-                            @endempty
+                    <div x-data="{ copied: false, failed: false }" class="grid min-w-0 gap-2">
+                        <label for="setup-key" class="text-sm font-medium">{{ __('Manual setup key') }}</label>
+                        <div class="flex min-w-0 items-center gap-2">
+                            <input id="setup-key" x-ref="secret" readonly value="{{ $manualSetupKey }}" class="ui-control ui-focus min-h-11 min-w-0 font-mono text-sm" />
+                            <button type="button" class="ui-focus grid size-11 shrink-0 place-items-center rounded-control border border-line text-primary"
+                                aria-label="{{ __('Copy setup key') }}"
+                                x-on:click="async () => {
+                                    try {
+                                        await navigator.clipboard.writeText($refs.secret.value);
+                                        copied = true;
+                                        failed = false;
+                                        setTimeout(() => copied = false, 2000);
+                                    } catch {
+                                        failed = true;
+                                        $refs.secret.select();
+                                    }
+                                }">
+                                <x-ui.icon name="copy" x-show="!copied" class="size-5" />
+                                <x-ui.icon name="check" x-show="copied" class="size-5" />
+                            </button>
                         </div>
+                        <p x-show="copied" class="sr-only" role="status">{{ __('Copied') }}</p>
+                        <p x-show="failed" role="alert" class="text-sm text-danger">{{ __('Copy the highlighted key manually.') }}</p>
                     </div>
-                </div>
-            @endif
-        </div>
-</flux:modal>
+
+                    <x-ui.button wire:click="showVerificationIfNecessary" loading-target="showVerificationIfNecessary">
+                        {{ $this->modalConfig['buttonText'] }}
+                    </x-ui.button>
+                @endif
+            </div>
+        @endif
+    </x-ui.dialog>
+</div>

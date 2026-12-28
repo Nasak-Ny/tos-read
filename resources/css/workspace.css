@@ -1,0 +1,287 @@
+@layer components {
+    .workspace {
+        --ui-border: color-mix(in srgb, var(--color-forest) 23%, var(--color-paper));
+        --sidebar-width: clamp(14rem, 16.5vw, 18rem);
+        --workspace-gutter: clamp(1.125rem, 2.2vw, 3rem);
+        --workspace-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+        background-image: radial-gradient(ellipse at top right, var(--ui-surface), transparent 72%);
+    }
+
+    .dark .workspace {
+        --ui-background: color-mix(in srgb, var(--color-forest) 48%, #071611);
+        --ui-surface: color-mix(in srgb, var(--color-forest) 79%, #10261e);
+        --ui-border: color-mix(in srgb, var(--color-sage) 48%, var(--ui-surface));
+        --ui-muted: #bfccbf;
+    }
+
+    .workspace-page {
+        overflow-wrap: anywhere;
+        width: 100%;
+        max-width: 100rem;
+        min-width: 0;
+        margin-inline: auto;
+        padding: 0 var(--workspace-gutter) var(--workspace-bottom);
+    }
+
+    .workspace-sidebar {
+        @apply sticky top-0 z-30 hidden h-dvh flex-col bg-forest px-3 pb-5 text-paper dark:bg-[#0c1c17] lg:flex;
+        background-image: linear-gradient(160deg, transparent, rgb(6 33 24 / 28%));
+    }
+
+    .workspace-sidebar :is(a, summary):focus-visible {
+        outline-color: var(--color-honey);
+    }
+
+    .workspace-sidebar .workspace-mark,
+    .workspace-tip {
+        display: none;
+    }
+
+    .workspace-nav-link {
+        @apply relative flex min-h-12 items-center gap-4 rounded-control px-4 font-medium hover:bg-paper/10 motion-safe:transition-colors motion-safe:duration-200;
+    }
+
+    .workspace-nav-link[aria-current] {
+        background: rgb(246 241 231 / 14%);
+    }
+
+    .workspace-nav-link[aria-current]::before {
+        content: '';
+        position: absolute;
+        inset: 0 auto 0 0;
+        width: 0.25rem;
+        border-radius: 0.625rem 0 0 0.625rem;
+        background-color: var(--color-honey);
+    }
+
+    .workspace-mobile-nav {
+        padding: 0.375rem 1rem calc(0.375rem + env(safe-area-inset-bottom));
+    }
+
+    .workspace-mobile-link {
+        @apply flex min-h-14 min-w-24 flex-col items-center justify-center gap-1 rounded-control px-4 text-sm font-medium;
+    }
+
+    .workspace-mobile-link[aria-current],
+    details[open] > .workspace-mobile-link {
+        @apply bg-honey/35 text-forest dark:bg-honey dark:text-ink;
+    }
+
+    .workspace-menu-item {
+        @apply flex min-h-11 w-full items-center gap-3 rounded-control px-3 font-medium hover:bg-primary/10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary;
+    }
+
+    .workspace-stats > div {
+        border-color: var(--ui-border);
+    }
+
+    .workspace-stats > div:nth-child(even) {
+        border-inline-start-width: 1px;
+    }
+
+    .workspace-stats > div:nth-child(n+3) {
+        border-block-start-width: 1px;
+    }
+
+    .workspace-stack {
+        width: min(94%, 30rem);
+        height: clamp(10.5rem, min(22vw, 31vh), 19rem);
+        object-fit: contain;
+        filter: drop-shadow(0 1rem 0.75rem rgb(42 31 12 / 14%));
+    }
+
+    .dark .workspace-stack {
+        filter: drop-shadow(0 1rem 0.75rem rgb(0 0 0 / 32%));
+    }
+
+    @media (width >= 48rem) {
+        .workspace-stats > div:nth-child(n+2) {
+            border-inline-start-width: 1px;
+            border-block-start-width: 0;
+        }
+    }
+
+    @media (width >= 64rem) {
+        .workspace-shell {
+            display: grid;
+            grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+        }
+
+        .workspace-shell.is-compact {
+            --sidebar-width: 5rem;
+        }
+
+        .workspace {
+            --workspace-bottom: 3rem;
+        }
+
+        .is-compact .workspace-sidebar .workspace-label {
+            display: none;
+        }
+
+        .is-compact .workspace-mark {
+            display: block;
+        }
+
+        .is-compact .workspace-nav-link {
+            justify-content: center;
+            padding-inline: 0;
+        }
+
+        .is-compact .workspace-account > div {
+            inset-inline-start: calc(100% + 1.25rem);
+            bottom: 0;
+            margin: 0;
+        }
+
+        .is-compact .workspace-tip {
+            @apply pointer-events-none absolute start-full z-50 ms-4 block rounded-control border border-line bg-surface px-3 py-2 text-sm text-foreground opacity-0 shadow-card;
+        }
+
+        .is-compact :is(.workspace-nav-link, summary):is(:focus-visible, :hover) .workspace-tip {
+            opacity: 1;
+        }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .workspace-shell {
+            transition: grid-template-columns 200ms ease;
+        }
+    }
+
+    .book-object {
+        container-type: inline-size;
+        transform-style: preserve-3d;
+        --page-edge: var(--landing-soft-paper, color-mix(in srgb, var(--color-paper) 72%, var(--color-honey)));
+        --book-depth: var(--book-thickness, 1.25rem);
+        position: relative;
+        aspect-ratio: 2 / 3;
+        transform: rotateY(-25deg) rotateX(2deg);
+    }
+
+    .book-object > * {
+        position: absolute;
+        backface-visibility: hidden;
+    }
+
+    .book-front,
+    .book-back {
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        border-radius: 2% 2.8% 2.8% 2%;
+        box-shadow: inset 2px 0 rgb(255 255 255 / 20%), 1px 1px 2px rgb(0 0 0 / 25%);
+    }
+
+    .book-front {
+        object-fit: contain;
+        transform: translateZ(calc(var(--book-depth) / 2));
+    }
+
+    .book-back {
+        border: 1px solid rgb(255 255 255 / 12%);
+        background: linear-gradient(90deg, rgb(0 0 0 / 21%), transparent 16%), var(--book-cover);
+        transform: rotateY(180deg) translateZ(calc(var(--book-depth) / 2));
+    }
+
+    .book-spine,
+    .book-pages {
+        top: 0;
+        bottom: 0;
+        width: var(--book-depth);
+    }
+
+    .book-spine {
+        left: calc(var(--book-depth) / -2);
+        border-radius: 0.12rem;
+        border-block: 1px solid rgb(255 255 255 / 22%);
+        background: linear-gradient(90deg, rgb(0 0 0 / 38%), rgb(255 255 255 / 15%) 45%, rgb(0 0 0 / 17%)), var(--book-cover);
+        transform: rotateY(-90deg);
+    }
+
+    .book-pages,
+    .book-top {
+        border: 1px solid var(--book-cover);
+        background: repeating-linear-gradient(90deg, var(--color-paper) 0 2px, var(--page-edge) 2px 3px);
+    }
+
+    .book-pages {
+        right: calc(var(--book-depth) / -2);
+        transform: rotateY(90deg);
+    }
+
+    .book-top {
+        top: calc(var(--book-depth) / -2);
+        width: 100%;
+        height: var(--book-depth);
+        background: repeating-linear-gradient(0deg, var(--color-paper) 0 2px, var(--page-edge) 2px 3px);
+        transform: rotateX(90deg);
+    }
+
+    .book-fallback {
+        @apply flex flex-col items-center justify-center gap-4 overflow-hidden p-[8%] text-center text-paper;
+        background: linear-gradient(90deg, rgb(0 0 0 / 30%), transparent 9%), var(--book-cover);
+    }
+
+    .book-object:has(> img:not([hidden])) .book-fallback {
+        display: none;
+    }
+
+    .book-stage {
+        @apply relative mx-auto w-[83%] max-w-52 rounded-control;
+        perspective: 52rem;
+    }
+
+    .book-stage:focus-visible {
+        outline: 2px solid var(--ui-primary);
+        outline-offset: 0.625rem;
+    }
+
+    .book-stage::before {
+        position: absolute;
+        inset: auto -8% -5%;
+        height: 14%;
+        background: radial-gradient(ellipse, rgb(0 0 0 / 32%), transparent 68%);
+        content: '';
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .book-stage .book-object {
+            transition: transform 400ms ease;
+        }
+
+        .book-card:has(:focus-visible) .book-object {
+            transform: translateY(-7px) rotateY(-2deg);
+        }
+
+        @media (hover: hover) and (pointer: fine) {
+            .book-card:hover .book-object {
+                transform: translateY(-7px) rotateY(-2deg);
+            }
+        }
+    }
+
+    .settings-panel {
+        @apply grid min-w-0 gap-5 rounded-card border border-line bg-surface p-5 sm:p-7;
+    }
+
+    .settings-heading {
+        @apply font-editorial text-[2rem] leading-tight tracking-tight;
+    }
+
+    .settings-copy {
+        @apply text-sm leading-relaxed text-muted;
+    }
+
+    .settings-form {
+        @apply grid min-w-0 max-w-xl gap-5;
+    }
+
+    .ui-dialog {
+        @apply m-auto max-h-[90dvh] w-[min(28rem,100%_-_2rem)] overflow-y-auto rounded-modal border border-line bg-surface p-5 text-foreground shadow-card backdrop:bg-black/45 sm:p-7;
+    }
+
+    body:has(.ui-dialog[open]) {
+        overflow: hidden;
+    }
+}

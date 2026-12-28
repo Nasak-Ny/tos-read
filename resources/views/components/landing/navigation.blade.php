@@ -18,11 +18,12 @@
             <a href="{{ $accountUrl }}" class="landing-button">{{ $signedIn ? 'Dashboard' : 'Get started' }}</a>
         </div>
 
-        <details class="landing-theme" data-landing-theme hidden x-data
+        <details class="landing-theme" data-landing-theme hidden x-data x-init="$el.hidden = false"
+            @click="if ($event.detail > 0 && $event.target.matches('input')) { $el.open = false; $el.querySelector('summary').focus({ preventScroll: true }) }"
             @click.outside="$el.open = false"
             @keydown.escape.stop="if ($el.open) { $el.open = false; $el.querySelector('summary').focus() }"
             @focusout="if ($event.relatedTarget && ! $el.contains($event.relatedTarget)) $el.open = false">
-            <summary class="landing-theme-trigger ui-focus" aria-label="Color theme">
+            <summary class="landing-theme-trigger ui-focus" aria-label="Color theme" x-bind:aria-label="'Color theme (' + $store.appearance.preference + ')'">
                 <x-ui.icon name="sun" class="size-5 dark:hidden" />
                 <x-ui.icon name="moon" class="hidden size-5 dark:block" />
             </summary>
@@ -32,7 +33,7 @@
 
                 @foreach (['system' => 'monitor', 'light' => 'sun', 'dark' => 'moon'] as $theme => $icon)
                     <label class="block cursor-pointer">
-                        <input type="radio" name="landing-theme" value="{{ $theme }}" class="peer sr-only" @checked($theme === 'system')>
+                        <input type="radio" name="landing-theme" value="{{ $theme }}" class="peer sr-only" x-model="$store.appearance.preference">
                         <span class="landing-theme-option peer-checked:bg-primary/10 peer-checked:text-primary peer-focus-visible:outline-2 peer-focus-visible:-outline-offset-2 peer-focus-visible:outline-primary">
                             <x-ui.icon :name="$icon" class="size-4" />
                             <span class="flex-1">{{ ucfirst($theme) }}</span>

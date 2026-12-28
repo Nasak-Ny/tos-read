@@ -1,7 +1,6 @@
 <?php
 
 use App\Concerns\PasswordValidationRules;
-use Flux\Flux;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
 use Laravel\Fortify\Actions\DisableTwoFactorAuthentication;
@@ -20,11 +19,14 @@ new #[Title('Security settings')] class extends Component {
     public string $password = '';
     public string $password_confirmation = '';
 
+    #[Locked]
     public bool $canManageTwoFactor;
 
-    public bool $twoFactorEnabled;
+    #[Locked]
+    public bool $twoFactorEnabled = false;
 
-    public bool $requiresConfirmation;
+    #[Locked]
+    public bool $requiresConfirmation = false;
 
     #[Locked]
     public bool $canManagePasskeys;
@@ -32,6 +34,7 @@ new #[Title('Security settings')] class extends Component {
     #[Locked]
     public array $passkeys = [];
 
+    #[Locked]
     public bool $showDeleteModal = false;
 
     #[Locked]
@@ -85,7 +88,7 @@ new #[Title('Security settings')] class extends Component {
 
         $this->reset('current_password', 'password', 'password_confirmation');
 
-        Flux::toast(variant: 'success', text: __('Password updated.'));
+        $this->dispatch('notify', message: __('Password updated.'));
     }
 
     /**
@@ -93,6 +96,8 @@ new #[Title('Security settings')] class extends Component {
      */
     public function loadPasskeys(): void
     {
+        abort_unless($this->canManagePasskeys, 403);
+
         $this->passkeys = auth()->user()->passkeys()
             ->select(['id', 'name', 'credential', 'created_at', 'last_used_at'])
             ->latest()
@@ -112,6 +117,8 @@ new #[Title('Security settings')] class extends Component {
      */
     public function confirmDelete(int $passkeyId): void
     {
+        abort_unless($this->canManagePasskeys, 403);
+
         $passkey = auth()->user()->passkeys()->findOrFail($passkeyId);
 
         $this->deletingPasskeyId = $passkey->id;
@@ -124,6 +131,8 @@ new #[Title('Security settings')] class extends Component {
      */
     public function deletePasskey(DeletePasskey $deletePasskey): void
     {
+        abort_unless($this->canManagePasskeys, 403);
+
         if (! $this->deletingPasskeyId) {
             return;
         }
@@ -134,6 +143,7 @@ new #[Title('Security settings')] class extends Component {
 
         $this->closeDeleteModal();
         $this->loadPasskeys();
+        $this->dispatch('notify', message: __('Passkey removed.'));
     }
 
     /**
@@ -152,7 +162,8 @@ new #[Title('Security settings')] class extends Component {
     #[On('two-factor-enabled')]
     public function onTwoFactorEnabled(): void
     {
-        $this->twoFactorEnabled = true;
+        $this->twoFactorEnabled = auth()->user()->hasEnabledTwoFactorAuthentication();
+        $this->dispatch('notify', message: __('Two-factor authentication enabled.'));
     }
 
     /**
@@ -160,182 +171,102 @@ new #[Title('Security settings')] class extends Component {
      */
     public function disable(DisableTwoFactorAuthentication $disableTwoFactorAuthentication): void
     {
+        abort_unless($this->canManageTwoFactor, 403);
+
         $disableTwoFactorAuthentication(auth()->user());
 
         $this->twoFactorEnabled = false;
+        $this->dispatch('notify', message: __('Two-factor authentication disabled.'));
     }
 }; ?>
 
-<section class="w-full">
-    @include('partials.settings-heading')
+<x-pages::settings.layout>
+    <x-settings.panel :heading="__('Update password')" :description="__('Choose a strong password you don’t use anywhere else.')">
+        <form method="POST" wire:submit="updatePassword" class="settings-form">
+            <x-ui.input wire:model="current_password" name="current_password" type="password"
+                :label="__('Current password')" autocomplete="current-password" required revealable />
 
-    <flux:heading level="2" class="sr-only">{{ __('Security settings') }}</flux:heading>
+            <x-ui.input wire:model="password" name="password" type="password" :label="__('New password')"
+                autocomplete="new-password" passwordrules="{{ \Illuminate\Validation\Rules\Password::defaults()->toPasswordRulesString() }}" required revealable />
 
-    <x-pages::settings.layout :heading="__('Update password')" :subheading="__('Ensure your account is using a long, random password to stay secure')">
-        <form method="POST" wire:submit="updatePassword" class="mt-6 space-y-6">
-            <flux:input
-                wire:model="current_password"
-                :label="__('Current password')"
-                type="password"
-                required
-                autocomplete="current-password"
-                viewable
-            />
-            <flux:input
-                wire:model="password"
-                :label="__('New password')"
-                type="password"
-                required
-                autocomplete="new-password"
-                passwordrules="{{ \Illuminate\Validation\Rules\Password::defaults()->toPasswordRulesString() }}"
-                viewable
-            />
-            <flux:input
-                wire:model="password_confirmation"
-                :label="__('Confirm password')"
-                type="password"
-                required
-                autocomplete="new-password"
-                passwordrules="{{ \Illuminate\Validation\Rules\Password::defaults()->toPasswordRulesString() }}"
-                viewable
-            />
+            <x-ui.input wire:model="password_confirmation" name="password_confirmation" type="password"
+                :label="__('Confirm password')" autocomplete="new-password" required revealable />
 
-            <div class="flex items-center gap-4">
-                <flux:button variant="primary" type="submit" data-test="update-password-button">
-                    {{ __('Save') }}
-                </flux:button>
-            </div>
+            <x-ui.button type="submit" loading-target="updatePassword" data-test="update-password-button" class="sm:justify-self-start">
+                {{ __('Save password') }}
+            </x-ui.button>
         </form>
+    </x-settings.panel>
 
-        @if ($canManageTwoFactor)
-            <section class="mt-12">
-                <flux:heading>{{ __('Two-factor authentication') }}</flux:heading>
-                <flux:subheading>{{ __('Manage your two-factor authentication settings') }}</flux:subheading>
+    @if ($canManageTwoFactor)
+        <x-settings.panel :heading="__('Two-factor authentication')" :description="__('Use a code from your authenticator app when you log in with a password.')">
+            @if ($twoFactorEnabled)
+                <div class="flex flex-wrap items-center justify-between gap-4" x-data="{ confirming: false }">
+                    <x-ui.badge><x-ui.icon name="check" class="size-4" /> {{ __('Enabled') }}</x-ui.badge>
 
-                <div class="flex flex-col w-full mx-auto space-y-6 text-sm" wire:cloak>
-                    @if ($twoFactorEnabled)
-                        <div class="space-y-4">
-                            <flux:text>
-                                {{ __('You will be prompted for a secure, random pin during login, which you can retrieve from the TOTP-supported application on your phone.') }}
-                            </flux:text>
+                    <x-ui.button variant="secondary" x-on:click="confirming = true">{{ __('Disable 2FA') }}</x-ui.button>
 
-                            <div class="flex justify-start">
-                                <flux:button
-                                    variant="danger"
-                                    wire:click="disable"
-                                >
-                                    {{ __('Disable 2FA') }}
-                                </flux:button>
-                            </div>
-
-                            <livewire:pages::settings.two-factor.recovery-codes :$requiresConfirmation />
+                    <x-ui.dialog id="disable-two-factor" :heading="__('Disable two-factor authentication?')" visible="confirming" close="confirming = false">
+                        <p class="settings-copy">{{ __('You’ll be able to log in with your password alone. Your recovery codes will stop working.') }}</p>
+                        <div class="flex flex-wrap justify-end gap-2">
+                            <x-ui.button variant="secondary" x-on:click="confirming = false">{{ __('Cancel') }}</x-ui.button>
+                            <x-ui.button variant="danger" wire:click="disable" loading-target="disable">{{ __('Disable 2FA') }}</x-ui.button>
                         </div>
-                    @else
-                        <div class="space-y-4">
-                            <flux:text variant="subtle">
-                                {{ __('When you enable two-factor authentication, you will be prompted for a secure pin during login. This pin can be retrieved from a TOTP-supported application on your phone.') }}
-                            </flux:text>
-
-                            <flux:modal.trigger name="two-factor-setup-modal">
-                                <flux:button
-                                    variant="primary"
-                                    wire:click="$dispatch('start-two-factor-setup')"
-                                >
-                                    {{ __('Enable 2FA') }}
-                                </flux:button>
-                            </flux:modal.trigger>
-
-                            <livewire:pages::settings.two-factor-setup-modal :requires-confirmation="$requiresConfirmation" />
-                        </div>
-                    @endif
+                    </x-ui.dialog>
                 </div>
-            </section>
-        @endif
+                <livewire:pages::settings.two-factor.recovery-codes />
+            @else
+                <div>
+                    <x-ui.button wire:click="$dispatch('start-two-factor-setup')" wire:loading.attr="disabled">
+                        <x-ui.icon name="shield" class="size-5" />
+                        {{ __('Enable 2FA') }}
+                    </x-ui.button>
+                </div>
+                <livewire:pages::settings.two-factor-setup-modal :requires-confirmation="$requiresConfirmation" />
+            @endif
+        </x-settings.panel>
+    @endif
 
-        @if ($canManagePasskeys)
-            <section class="mt-12">
-                <flux:heading>{{ __('Passkeys') }}</flux:heading>
-                <flux:subheading>{{ __('Manage your passkeys for passwordless sign-in') }}</flux:subheading>
+    @if ($canManagePasskeys)
+        <x-settings.panel :heading="__('Passkeys')" :description="__('Manage your passkeys for passwordless sign-in')">
+            <div class="grid min-w-0 gap-4">
+                @forelse ($passkeys as $passkey)
+                    <div class="flex min-w-0 items-center gap-3 border-b border-line pb-4" wire:key="passkey-{{ $passkey['id'] }}">
+                        <x-ui.icon name="fingerprint" class="size-6 text-primary" />
 
-                <div class="mt-6 flex flex-col w-full mx-auto space-y-6 text-sm" wire:cloak>
-                    <div class="border rounded-lg border-zinc-200 dark:border-zinc-700 overflow-hidden">
-                        @forelse ($passkeys as $passkey)
-                            <div class="flex items-center justify-between p-4 {{ ! $loop->last ? 'border-b border-zinc-200 dark:border-zinc-700' : '' }}">
-                                <div class="flex items-center gap-4">
-                                    <div class="flex size-10 shrink-0 items-center justify-center rounded-xl bg-zinc-100 dark:bg-zinc-800">
-                                        <flux:icon.key class="size-5 text-zinc-500 dark:text-zinc-400" />
-                                    </div>
-                                    <div class="space-y-1">
-                                        <div class="flex items-center gap-2.5">
-                                            <p class="font-medium tracking-tight">{{ $passkey['name'] }}</p>
-                                            @if ($passkey['authenticator'])
-                                                <flux:badge size="sm">{{ $passkey['authenticator'] }}</flux:badge>
-                                            @endif
-                                        </div>
-                                        <p class="text-zinc-500 dark:text-zinc-400 text-xs">
-                                            {{ __('Added :time', ['time' => $passkey['created_at_diff']]) }}
-                                            @if ($passkey['last_used_at_diff'])
-                                                <span class="opacity-50 mx-1">/</span>
-                                                {{ __('Last used :time', ['time' => $passkey['last_used_at_diff']]) }}
-                                            @endif
-                                        </p>
-                                    </div>
-                                </div>
+                        <div class="min-w-0 flex-1 space-y-1 [overflow-wrap:anywhere]">
+                            <p class="font-semibold">{{ $passkey['name'] }}</p>
+                            @if ($passkey['authenticator'])
+                                <x-ui.badge>{{ $passkey['authenticator'] }}</x-ui.badge>
+                            @endif
+                            <p class="text-xs text-muted">
+                                {{ __('Added :time', ['time' => $passkey['created_at_diff']]) }}
+                                @if ($passkey['last_used_at_diff'])
+                                    · {{ __('Last used :time', ['time' => $passkey['last_used_at_diff']]) }}
+                                @endif
+                            </p>
+                        </div>
 
-                                <flux:button
-                                    variant="ghost"
-                                    size="sm"
-                                    icon="trash"
-                                    icon:variant="outline"
-                                    wire:click="confirmDelete({{ $passkey['id'] }})"
-                                    class="text-red-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/50"
-                                />
-                            </div>
-                        @empty
-                            <div class="p-8 text-center">
-                                <div class="mx-auto mb-4 flex size-14 items-center justify-center rounded-2xl bg-zinc-100 dark:bg-zinc-800">
-                                    <flux:icon.key class="size-7 text-zinc-400 dark:text-zinc-500" />
-                                </div>
-                                <p class="font-medium">{{ __('No passkeys yet') }}</p>
-                                <flux:text class="mt-1">{{ __('Add a passkey to sign in without a password') }}</flux:text>
-                            </div>
-                        @endforelse
+                        <button type="button" class="ui-focus grid size-11 shrink-0 place-items-center rounded-control text-danger hover:bg-danger/10"
+                            aria-label="{{ __('Remove passkey :name', ['name' => $passkey['name']]) }}"
+                            wire:click="confirmDelete({{ $passkey['id'] }})" wire:loading.attr="disabled">
+                            <x-ui.icon name="trash" class="size-5" />
+                        </button>
                     </div>
+                @empty
+                    <x-ui.empty-state :heading="__('No passkeys yet')" icon="fingerprint" :description="__('Add a passkey to sign in without a password')" />
+                @endforelse
 
-                    <x-passkey-registration />
+                <x-passkey-registration />
+            </div>
+
+            <x-ui.dialog id="remove-passkey" :heading="__('Remove passkey?')" visible="$wire.showDeleteModal" close="$wire.closeDeleteModal()">
+                <p class="settings-copy [overflow-wrap:anywhere]">{{ __('You’ll no longer be able to sign in with “:name”.', ['name' => $deletingPasskeyName]) }}</p>
+                <div class="flex flex-wrap justify-end gap-2">
+                    <x-ui.button variant="secondary" wire:click="closeDeleteModal" loading-target="closeDeleteModal">{{ __('Cancel') }}</x-ui.button>
+                    <x-ui.button variant="danger" wire:click="deletePasskey" loading-target="deletePasskey">{{ __('Remove passkey') }}</x-ui.button>
                 </div>
-            </section>
-        @endif
-    </x-pages::settings.layout>
-
-    <flux:modal
-        name="delete-passkey-modal"
-        class="max-w-md md:min-w-md"
-        @close="closeDeleteModal"
-        wire:model="showDeleteModal"
-    >
-        <div class="space-y-6">
-            <div class="space-y-2">
-                <flux:heading size="lg">{{ __('Remove passkey') }}</flux:heading>
-                <flux:text>
-                    {{ __('Are you sure you want to remove the passkey ":name"? You will no longer be able to use it to sign in.', ['name' => $deletingPasskeyName]) }}
-                </flux:text>
-            </div>
-
-            <div class="flex gap-3 justify-end">
-                <flux:button
-                    variant="outline"
-                    wire:click="closeDeleteModal"
-                >
-                    {{ __('Cancel') }}
-                </flux:button>
-                <flux:button
-                    variant="danger"
-                    wire:click="deletePasskey"
-                >
-                    {{ __('Remove passkey') }}
-                </flux:button>
-            </div>
-        </div>
-    </flux:modal>
-</section>
+            </x-ui.dialog>
+        </x-settings.panel>
+    @endif
+</x-pages::settings.layout>

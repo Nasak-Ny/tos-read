@@ -10,15 +10,7 @@
             <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-5 py-4 sm:px-8">
                 <x-brand.logo class="w-32" />
 
-                <fieldset x-data class="flex flex-wrap gap-1 rounded-control border border-line bg-surface p-1">
-                    <legend class="sr-only">Appearance</legend>
-                    @foreach (['light' => 'Light', 'dark' => 'Dark', 'system' => 'System'] as $mode => $label)
-                        <label class="relative cursor-pointer">
-                            <input type="radio" name="appearance" value="{{ $mode }}" x-model="$flux.appearance" class="peer sr-only" @checked($mode === 'system')>
-                            <span class="ui-focus flex min-h-11 items-center rounded-control px-3 text-sm font-medium text-muted peer-checked:bg-primary peer-checked:text-on-primary peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary motion-safe:transition-colors motion-safe:duration-200">{{ $label }}</span>
-                        </label>
-                    @endforeach
-                </fieldset>
+                <x-ui.appearance-options class="rounded-control border border-line bg-surface p-1" />
             </div>
         </header>
 
@@ -135,9 +127,17 @@
                     </div>
                 </div>
             </section>
+            <section aria-labelledby="book-preview-title" class="grid gap-6">
+                <h2 id="book-preview-title" class="font-editorial text-section tracking-tight">{{ __('Book covers') }}</h2>
+                <div class="grid grid-cols-2 gap-x-6 gap-y-8 md:grid-cols-3 lg:grid-cols-4">
+                    <x-ui.book-card title="Grow" :cover="asset('images/landing/books/grow.webp')" :thickness="24" :progress="120" :total="240" />
+                    <x-ui.book-card title="Wonder" :cover="asset('images/landing/books/wonder.webp')" color="#bd7923" :thickness="18" :progress="180" :total="300" />
+                    <x-ui.book-card title="Imagine" :cover="asset('images/landing/books/imagine.webp')" color="#859377" :thickness="14" :progress="96" :total="200" />
+                    <x-ui.book-card title="Cover unavailable" :thickness="12" />
+                </div>
+            </section>
         </main>
 
-        @fluxScripts
         @livewireScripts
     </body>
 </html>

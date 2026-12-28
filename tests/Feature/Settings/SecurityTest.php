@@ -4,6 +4,7 @@ use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 use Laravel\Fortify\Features;
 use Livewire\Livewire;
+use PragmaRX\Google2FA\Google2FA;
 
 beforeEach(function () {
     $this->skipUnlessFortifyHas(Features::twoFactorAuthentication());
@@ -147,4 +148,61 @@ test('correct password must be provided to update password', function () {
         ->call('updatePassword');
 
     $response->assertHasErrors(['current_password']);
+});
+
+test('two-factor setup validates the code and removes setup information when complete', function () {
+    $reader = User::factory()->create();
+    $this->actingAs($reader)->withSession(['auth.password_confirmed_at' => time()]);
+
+    $setup = Livewire::test('pages::settings.two-factor-setup-modal', ['requiresConfirmation' => true])
+        ->call('startTwoFactorSetup')
+        ->assertSet('showSetup', true)
+        ->call('showVerificationIfNecessary')
+        ->assertSet('showVerificationStep', true)
+        ->set('code', 'short')
+        ->call('confirmTwoFactor')
+        ->assertHasErrors(['code'])
+        ->call('resetVerification')
+        ->assertSet('code', '')
+        ->assertSet('showVerificationStep', false);
+
+    $key = $setup->get('manualSetupKey');
+    expect($key)->not->toBeEmpty();
+    expect($reader->refresh()->two_factor_confirmed_at)->toBeNull();
+
+    $setup->call('showVerificationIfNecessary')
+        ->set('code', (new Google2FA)->getCurrentOtp($key))
+        ->call('confirmTwoFactor')
+        ->assertHasNoErrors()
+        ->assertDispatched('two-factor-enabled')
+        ->assertSet('showSetup', false)
+        ->assertSet('manualSetupKey', '')
+        ->assertSet('qrCodeSvg', '');
+
+    expect($reader->refresh()->hasEnabledTwoFactorAuthentication())->toBeTrue();
+
+    Livewire::test('pages::settings.security')
+        ->call('disable')
+        ->assertSet('twoFactorEnabled', false)
+        ->assertSee('Enable 2FA');
+
+    expect($reader->refresh()->two_factor_secret)->toBeNull();
+});
+
+test('recovery codes can be replaced and hidden after setup', function () {
+    $reader = User::factory()->withTwoFactor()->create();
+    $this->actingAs($reader)->withSession(['auth.password_confirmed_at' => time()]);
+
+    $codes = Livewire::test('pages::settings.two-factor.recovery-codes')
+        ->call('viewRecoveryCodes')
+        ->assertSet('recoveryCodes', ['recovery-code-1'])
+        ->call('regenerateRecoveryCodes')
+        ->assertHasNoErrors();
+
+    $newCodes = $reader->refresh()->recoveryCodes();
+    expect($newCodes)->not->toBeEmpty()->not->toContain('recovery-code-1');
+
+    $codes->assertSet('recoveryCodes', $newCodes)
+        ->call('hideRecoveryCodes')
+        ->assertSet('recoveryCodes', []);
 });
