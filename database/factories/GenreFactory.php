@@ -17,4 +17,9 @@ class GenreFactory extends Factory
             'name' => fake()->unique()->words(2, true),
         ];
     }
+
+    public function shared(): static
+    {
+        return $this->state(['user_id' => null]);
+    }
 }

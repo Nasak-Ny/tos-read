@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Relations\Pivot;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -16,10 +17,11 @@ class BookGenre extends Pivot
     protected static function booted(): void
     {
         static::saving(function (BookGenre $assignment): void {
-            $owner = Book::query()->whereKey($assignment->book_id)->value('user_id');
+            $book = Book::query()->findOrFail($assignment->book_id);
+            $genre = Genre::query()->availableTo($book->user_id)->find($assignment->genre_id);
 
-            if ($owner === null || ! Genre::query()->whereKey($assignment->genre_id)->where('user_id', $owner)->exists()) {
-                throw ValidationException::withMessages(['genre_id' => 'Choose a genre from your own library.']);
+            if ($genre === null || (auth()->check() && Gate::denies('assign', [$genre, $book]))) {
+                throw ValidationException::withMessages(['genre_id' => 'Choose an available genre for your own book.']);
             }
         });
     }

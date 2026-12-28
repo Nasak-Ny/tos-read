@@ -6,6 +6,7 @@ use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -54,6 +55,12 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     public function books(): HasMany
     {
         return $this->hasMany(Book::class);
+    }
+
+    /** @return Builder<Genre> */
+    public function availableGenres(): Builder
+    {
+        return Genre::query()->availableTo($this);
     }
 
     /** @return HasMany<Genre, $this> */

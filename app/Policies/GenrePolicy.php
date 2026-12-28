@@ -2,6 +2,7 @@
 
 namespace App\Policies;
 
+use App\Models\Book;
 use App\Models\Genre;
 use App\Models\User;
 
@@ -12,23 +13,28 @@ class GenrePolicy
         return true;
     }
 
-    public function create(User $user): bool
+    public function create(User $user, ?Genre $genre = null): bool
     {
-        return true;
+        return $genre === null || $genre->user_id === $user->id;
     }
 
     public function view(User $user, Genre $genre): bool
     {
-        return $genre->user_id === $user->id;
+        return $genre->isDefault() || $genre->user_id === $user->id;
+    }
+
+    public function assign(User $user, Genre $genre, Book $book): bool
+    {
+        return $this->view($user, $genre) && $user->can('update', $book);
     }
 
     public function update(User $user, Genre $genre): bool
     {
-        return $this->view($user, $genre);
+        return $genre->user_id === $user->id;
     }
 
     public function delete(User $user, Genre $genre): bool
     {
-        return $this->view($user, $genre);
+        return $genre->user_id === $user->id;
     }
 }
