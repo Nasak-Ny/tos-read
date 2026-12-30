@@ -19,7 +19,7 @@ test('only verified readers can open the library', function () {
         ->assertSeeText('My Library')
         ->assertSeeText('Your bookshelf is empty')
         ->assertDontSeeText('No matching books')
-        ->assertSee('disabled', false)
+        ->assertSee(route('library.create'))
         ->assertSee('images/landing/book-stack.webp');
 });
 

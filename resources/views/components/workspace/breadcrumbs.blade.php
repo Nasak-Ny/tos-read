@@ -6,7 +6,13 @@
             </a>
         </li>
         <li aria-hidden="true"><x-ui.icon name="chevron-right" class="size-4 text-muted" /></li>
+        @if (request()->routeIs('library.create', 'library.edit'))
+            <li><a href="{{ route('library') }}" wire:navigate class="ui-focus hover:underline">{{ __('My Library') }}</a></li>
+            <li aria-hidden="true"><x-ui.icon name="chevron-right" class="size-4 text-muted" /></li>
+        @endif
         <li aria-current="page">{{ match (true) {
+            request()->routeIs('library.create') => __('Add a book'),
+            request()->routeIs('library.edit') => __('Edit book'),
             request()->routeIs('library') => __('My Library'),
             request()->is('settings/*') => __('Settings'),
             default => __('Overview'),

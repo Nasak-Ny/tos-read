@@ -41,6 +41,22 @@
     @endif
 </div>
 
-<span @class(['library-favorite', 'text-muted' => ! $book->is_favorite]) role="img" aria-label="{{ $book->is_favorite ? __('Favorite') : __('Not a favorite') }}">
-    <x-ui.icon name="heart" :class="$book->is_favorite ? 'size-5 fill-current' : 'size-5'" />
-</span>
+<div class="library-actions">
+    <button type="button" wire:click="setFavorite({{ $book->id }}, {{ $book->is_favorite ? 'false' : 'true' }})"
+        wire:loading.attr="disabled" wire:target="setFavorite"
+        aria-pressed="{{ $book->is_favorite ? 'true' : 'false' }}"
+        aria-label="{{ __('Favorite :title', ['title' => $book->title]) }}"
+        @class(['library-favorite ui-focus', 'text-muted' => ! $book->is_favorite])>
+        <x-ui.icon name="heart" :class="$book->is_favorite ? 'size-5 fill-current' : 'size-5'" />
+    </button>
+
+    <x-ui.dropdown :label="__('Actions for :title', ['title' => $book->title])" trigger-class="justify-center px-2">
+        <x-slot:trigger><x-ui.icon name="more" class="size-5 rotate-90" /></x-slot:trigger>
+        <a class="workspace-menu-item" href="{{ route('library.edit', $book) }}" wire:navigate>
+            <x-ui.icon name="pencil" class="size-4" /> {{ __('Edit book') }}
+        </a>
+        <button type="button" class="workspace-menu-item text-danger" wire:click="confirmDelete({{ $book->id }})" x-on:click="close()">
+            <x-ui.icon name="trash" class="size-4" /> {{ __('Delete book') }}
+        </button>
+    </x-ui.dropdown>
+</div>

@@ -1,4 +1,4 @@
-@props(['title', 'author' => null, 'personal' => false, 'cover' => null, 'color' => 'var(--color-forest)', 'thickness' => 20])
+@props(['title', 'author' => null, 'personal' => false, 'preview' => false, 'cover' => null, 'color' => 'var(--color-forest)', 'thickness' => 20])
 
 @php
     $color = preg_match('/^(?:#[a-f0-9]{3}(?:[a-f0-9]{3})?|var\\(--color-[a-z-]+\\))$/i', $color) ? $color : 'var(--color-forest)';
@@ -22,7 +22,14 @@
             class="book-front" x-data x-on:error="$el.hidden = true" x-init="if ($el.complete && !$el.naturalWidth) $el.hidden = true">
     @endif
     <span class="book-front book-fallback" role="img" aria-label="{{ $title }}">
-        @if ($personal)
+        @if ($preview)
+            <span class="editor-lettering">
+                <span class="editor-title" x-text="$wire.title.trim() || 'Book title'"
+                    x-bind:style="{ fontSize: $wire.title.length > 70 ? '8cqi' : ($wire.title.length > 30 ? '11cqi' : '16cqi') }">{{ $title ?: __('Book title') }}</span>
+                <span class="editor-rule" aria-hidden="true"></span>
+                <span class="editor-author" x-text="$wire.author">{{ $author }}</span>
+            </span>
+        @elseif ($personal)
             <span class="library-cover" style="color: {{ $ink }}">
                 <span class="library-ornament" aria-hidden="true">✦</span>
                 <span class="library-cover-title">{{ $title }}</span>

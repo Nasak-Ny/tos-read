@@ -6,7 +6,7 @@
 
     <nav aria-label="{{ __('Main navigation') }}" class="mt-3 flex-1">
         <x-workspace.nav-item route="dashboard" icon="home" :label="__('Overview')" :active="request()->routeIs('dashboard')" />
-        <x-workspace.nav-item route="library" icon="book-open" :label="__('My Library')" :active="request()->routeIs('library')" />
+        <x-workspace.nav-item route="library" icon="book-open" :label="__('My Library')" :active="request()->routeIs('library', 'library.*')" />
     </nav>
 
     <div class="space-y-2 border-t border-paper/30 pt-3">

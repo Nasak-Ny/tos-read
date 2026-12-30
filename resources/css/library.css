@@ -161,7 +161,18 @@
 .library-metadata { grid-area: metadata; }
 .library-status { grid-area: status; }
 .library-progress { grid-area: progress; }
-.library-favorite { grid-area: favorite; }
+.library-actions {
+    @apply flex items-center justify-end;
+    grid-area: favorite;
+}
+
+.library-actions:has(details[open]) {
+    z-index: 15;
+}
+
+.library-favorite {
+    @apply grid min-h-11 w-9 place-items-center rounded-control hover:bg-primary/10;
+}
 .library-rating { grid-area: rating; }
 
 .library-status span {
@@ -222,7 +233,7 @@
     @apply flex items-center justify-end gap-0.5 text-[#a55c18] dark:text-honey;
 }
 
-.library-list .library-favorite {
+.library-list .library-actions {
     justify-self: end;
 }
 
@@ -233,7 +244,7 @@
 @container (width >= 42rem) {
     .library-list :is(.library-book, .library-columns) {
         @apply grid gap-x-3 px-3;
-        grid-template-columns: 3.5rem minmax(0, 1.5fr) minmax(7rem, 0.92fr) minmax(7rem, 1.2fr) 6rem 1.5rem;
+        grid-template-columns: 3.5rem minmax(0, 1.5fr) minmax(7rem, 0.92fr) minmax(7rem, 1.2fr) 6rem 4.5rem;
         grid-template-areas: 'cover metadata status progress rating favorite';
     }
 
@@ -271,6 +282,49 @@
     .library-list .library-pages {
         @apply block text-xs;
         overflow-wrap: anywhere;
+    }
+}
+
+@container (width < 45rem) {
+    .library-list .library-actions {
+        @apply self-start;
+    }
+
+    .library-list .library-status {
+        grid-column: 2 / -1;
+    }
+
+    .library-list .library-rating {
+        grid-area: auto;
+        grid-row: 2;
+        grid-column: 3;
+    }
+}
+
+@container (width < 36rem) {
+    .library:not(.library-list) .library-book {
+        grid-template-areas: 'cover cover' 'metadata metadata' 'status status' 'progress progress';
+    }
+
+    .library:not(.library-list) .library-actions {
+        grid-area: cover;
+        align-self: end;
+        justify-self: center;
+        transform: translateY(1.5rem);
+        background: var(--ui-background);
+        border-radius: var(--radius-control);
+    }
+
+    .library:not(.library-list) .library-actions [open] > div {
+        width: min(11rem, 90vw);
+    }
+
+    .library:not(.library-list) .library-book:nth-child(odd) details > div {
+        inset-inline: -3rem auto;
+    }
+
+    .library:not(.library-list) .book-stage {
+        margin-bottom: 1.375rem;
     }
 }
 

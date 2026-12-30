@@ -3,10 +3,10 @@
         {{ __('Welcome back, :name.', ['name' => Str::before(trim(auth()->user()->name), ' ')]) }}
 
         <x-slot:actions>
-            <x-ui.button disabled title="{{ __('Available when My Library launches') }}" class="cursor-not-allowed sm:px-6">
+            <a href="{{ route('library.create') }}" wire:navigate class="ui-focus inline-flex min-h-11 items-center gap-2 rounded-control bg-primary px-4 py-2.5 text-sm font-semibold text-on-primary hover:bg-primary/90 sm:px-6">
                 <x-ui.icon name="plus" class="size-5" />
                 {{ __('Add a book') }}
-            </x-ui.button>
+            </a>
         </x-slot:actions>
     </x-workspace.page-heading>
 

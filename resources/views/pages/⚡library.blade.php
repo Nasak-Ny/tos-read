@@ -1,6 +1,12 @@
 <?php
 
 use App\Enums\ReadingStatus;
+use App\Models\Book;
+use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
+use Livewire\Attributes\Locked;
 use Illuminate\Database\Eloquent\Builder;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -18,6 +24,78 @@ new #[Title('My Library')] class extends Component {
     public bool $favorites = false;
 
     public string $sort = 'added';
+
+    /** @var array{id: int, title: string}|null */
+    #[Locked]
+    public ?array $pendingDeletion = null;
+
+    public function setFavorite(int $bookId, bool $favorite): void
+    {
+        $book = auth()->user()->books()->findOrFail($bookId);
+        Gate::authorize('update', $book);
+
+        try {
+            $book->update(['is_favorite' => $favorite]);
+        } catch (QueryException $exception) {
+            report($exception);
+            $this->addError('library', __('Could not update your favorites. Please try again.'));
+
+            return;
+        }
+
+        $this->resetErrorBag('library');
+        $this->dispatch('notify', message: $favorite ? __('Added to favorites.') : __('Removed from favorites.'));
+    }
+
+    public function confirmDelete(int $bookId): void
+    {
+        $book = auth()->user()->books()->findOrFail($bookId);
+        Gate::authorize('delete', $book);
+        $this->resetErrorBag('delete');
+        $this->pendingDeletion = ['id' => $book->id, 'title' => $book->title];
+    }
+
+    public function cancelDelete(): void
+    {
+        $this->pendingDeletion = null;
+        $this->resetErrorBag('delete');
+    }
+
+    public function deleteBook(): void
+    {
+        abort_if($this->pendingDeletion === null, 404);
+
+        try {
+            $path = DB::transaction(function (): ?string {
+                $book = auth()->user()->books()->lockForUpdate()->findOrFail($this->pendingDeletion['id']);
+                Gate::authorize('delete', $book);
+                $book->delete();
+
+                return $book->cover_path;
+            });
+        } catch (QueryException $exception) {
+            report($exception);
+            $this->addError('delete', __('Could not delete this book. Please try again.'));
+
+            return;
+        }
+
+        $this->cancelDelete();
+        $this->dispatch('notify', message: __('Book deleted.'));
+
+        if (filled($path)) {
+            try {
+                if (preg_match('~^covers/[a-zA-Z0-9_/-]+\\.(?:jpe?g|png|webp|avif|gif)$~iD', $path)
+                    && ! Book::query()->where('cover_path', $path)->exists()
+                    && ! Storage::disk('local')->delete($path)) {
+                    $this->addError('library', __('The book was deleted, but its cover could not be removed.'));
+                }
+            } catch (Throwable $exception) {
+                report($exception);
+                $this->addError('library', __('The book was deleted, but its cover could not be removed.'));
+            }
+        }
+    }
 
     public function updated(string $property): void
     {
@@ -77,6 +155,11 @@ new #[Title('My Library')] class extends Component {
 
         $page = $books->orderByDesc('id')->paginate(12);
 
+        if ($page->isEmpty() && $page->currentPage() > 1) {
+            $this->setPage($page->lastPage());
+            $page = $books->paginate(12);
+        }
+
         return [
             'books' => $page,
             'statuses' => ReadingStatus::cases(),
@@ -101,14 +184,15 @@ new #[Title('My Library')] class extends Component {
         <x-workspace.page-heading>
             {{ __('My Library') }}
             <x-slot:actions>
-                <x-ui.button disabled title="{{ __('Book creation is coming soon') }}">
+                <a href="{{ route('library.create') }}" wire:navigate class="ui-focus inline-flex min-h-11 items-center gap-2 rounded-control bg-primary px-4 py-2.5 text-sm font-semibold text-on-primary hover:bg-primary/90">
                     <x-ui.icon name="plus" class="size-5" />
                     {{ __('Add a book') }}
-                </x-ui.button>
+                </a>
             </x-slot:actions>
         </x-workspace.page-heading>
     </div>
 
+    @error('library') <p role="alert" class="my-4 text-danger">{{ $message }}</p> @enderror
     <x-library.controls :$genres :$statuses :$status />
 
     <section id="library-results" aria-label="{{ __('Books') }}" class="relative">
@@ -139,4 +223,15 @@ new #[Title('My Library')] class extends Component {
             <x-library.pagination :$books />
         @endif
     </section>
+
+    <x-ui.dialog id="delete-book" :heading="__('Delete book?')" visible="$wire.pendingDeletion !== null" close="$wire.cancelDelete()">
+        @if ($pendingDeletion)
+            <p class="[overflow-wrap:anywhere]">{{ __('Delete') }} <strong>{{ $pendingDeletion['title'] }}</strong> {{ __('and its reading history? This cannot be undone.') }}</p>
+            @error('delete') <p role="alert" class="text-danger">{{ $message }}</p> @enderror
+            <div class="flex flex-wrap justify-end gap-3">
+                <x-ui.button variant="secondary" wire:click="cancelDelete" autofocus>{{ __('Cancel') }}</x-ui.button>
+                <x-ui.button variant="danger" loading-target="deleteBook" wire:click="deleteBook">{{ __('Delete book') }}</x-ui.button>
+            </div>
+        @endif
+    </x-ui.dialog>
 </div>

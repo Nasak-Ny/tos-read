@@ -19,6 +19,8 @@ Route::view('/dashboard', 'dashboard')
 
 Route::middleware(['auth', 'verified'])->group(function (): void {
     Route::livewire('/library', 'pages::library')->can('viewAny', Book::class)->name('library');
+    Route::livewire('/library/create', 'pages::book-form')->can('create', Book::class)->name('library.create');
+    Route::livewire('/library/{book}/edit', 'pages::book-form')->whereNumber('book')->can('update', 'book')->name('library.edit');
     Route::get('/library/{book}/cover', LibraryCoverController::class)->whereNumber('book')->name('library.cover');
 });
 

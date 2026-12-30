@@ -1,5 +1,5 @@
 <div class="pointer-events-none fixed inset-x-4 top-4 z-50 flex justify-center lg:inset-s-auto lg:inset-e-8 lg:top-6"
-    x-data="{ message: '', timer: null }" x-on:notify.window="
+    x-data="{ message: @js(session('libraryMessage', '')), timer: null }" x-init="if (message) timer = setTimeout(() => message = '', 4500)" x-on:notify.window="
         clearTimeout(timer);
         message = $event.detail.message;
         timer = setTimeout(() => message = '', 5000)
