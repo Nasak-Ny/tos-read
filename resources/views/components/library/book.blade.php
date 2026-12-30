@@ -9,7 +9,7 @@
 <div class="library-metadata min-w-0">
     <h2 class="line-clamp-2 font-editorial text-[clamp(1.3rem,1.62vw,1.7rem)] leading-[1.1] [overflow-wrap:anywhere]" title="{{ $book->title }}">{{ $book->title }}</h2>
     @if (filled($book->edition))
-        <p x-cloak x-show="list" class="mt-1 text-sm leading-snug text-muted [overflow-wrap:anywhere]">{{ $book->edition }}</p>
+        <p class="mt-1 line-clamp-2 text-sm leading-snug text-[#a65124] [overflow-wrap:anywhere] in-[.library-list]:line-clamp-none dark:text-honey" title="{{ $book->edition }}">{{ $book->edition }}</p>
     @endif
     @if (filled($book->author))
         <p class="mt-1 line-clamp-2 text-sm leading-snug text-muted [overflow-wrap:anywhere]">{{ $book->author }}</p>
