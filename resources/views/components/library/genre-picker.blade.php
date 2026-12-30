@@ -63,7 +63,7 @@
 
     <div x-cloak x-show="open" id="genre-options" role="listbox" aria-label="{{ __('Available genres') }}"
         class="absolute inset-x-0 z-20 mt-1 max-h-52 overflow-y-auto rounded-control border border-line bg-surface p-1 shadow-card">
-        <div role="presentation">
+        <div role="presentation" x-on:mousedown.prevent>
             <template x-for="(option, index) in matches" x-bind:key="option.id">
                 <div role="option" x-bind:id="'genre-choice-'+index" x-bind:aria-selected="index === active"
                     class="cursor-pointer rounded-control px-3 py-2.5 [overflow-wrap:anywhere] aria-selected:bg-primary/10"
