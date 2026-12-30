@@ -23,6 +23,8 @@ new class extends Component {
     public bool $hasCover = false;
 
     public string $title = '';
+    public ?string $edition = null;
+
     public ?string $author = null;
     public string $status = ReadingStatus::PlanToRead->value;
     public ?string $totalPages = null;
@@ -46,6 +48,7 @@ new class extends Component {
         Gate::authorize('update', $book);
         $this->bookId = $book->id;
         $this->title = $book->title;
+        $this->edition = $book->edition;
         $this->author = $book->author;
         $this->status = $book->status->value;
         $this->totalPages = $book->total_pages === null ? null : (string) $book->total_pages;
@@ -94,8 +97,10 @@ new class extends Component {
     public function save(): void
     {
         $this->title = trim($this->title);
+        $this->edition = Str::trim($this->edition ?? '');
         $this->validate([
             'title' => ['required', 'string', 'max:255'],
+            'edition' => ['nullable', 'string', 'max:255'],
             'author' => ['nullable', 'string', 'max:255'],
             'status' => ['required', Rule::enum(ReadingStatus::class)],
             'totalPages' => ['nullable', 'integer', 'min:1', 'max:4294967295'],
@@ -134,6 +139,7 @@ new class extends Component {
 
                 $book->fill([
                     'title' => $this->title,
+                    'edition' => $this->edition,
                     'author' => filled($this->author) ? trim($this->author) : null,
                     'status' => $this->status,
                     'total_pages' => filled($this->totalPages) ? (int) $this->totalPages : null,
@@ -183,6 +189,7 @@ new class extends Component {
                     <label class="mb-2 block font-semibold" for="book-title">{{ __('Book title') }} <span class="text-danger" aria-hidden="true">*</span></label>
                     <x-ui.input id="book-title" wire:model="title" required maxlength="255" autocomplete="off" />
                 </div>
+                <x-ui.input wire:model="edition" :label="__('Edition (optional)')" :placeholder="__('e.g. Second Edition')" maxlength="255" />
                 <x-ui.input wire:model="author" :label="__('Author')" maxlength="255" />
                 <x-ui.select wire:model="status" :label="__('Reading status')">
                     @foreach ($statuses as $option)

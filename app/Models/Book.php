@@ -16,12 +16,14 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 /**
  * @property int $id
  * @property int $user_id
  * @property string $title
+ * @property string|null $edition
  * @property string|null $author
  * @property string|null $description
  * @property string|null $isbn
@@ -40,7 +42,7 @@ use Illuminate\Validation\Rule;
  */
 #[Hidden(['cover_path'])]
 #[Fillable([
-    'title', 'author', 'description', 'isbn', 'cover_color', 'status', 'total_pages',
+    'title', 'edition', 'author', 'description', 'isbn', 'cover_color', 'status', 'total_pages',
     'current_page', 'current_chapter_id', 'rating', 'is_favorite', 'started_at', 'completed_at',
 ])]
 class Book extends Model
@@ -59,6 +61,11 @@ class Book extends Model
         static::preventReassignmentOf('user_id');
 
         static::saving(function (Book $book): void {
+            if ($book->isDirty('edition')) {
+                $edition = Str::trim($book->edition ?? '');
+                $book->edition = $edition === '' ? null : $edition;
+            }
+
             $pageRules = ['nullable', 'integer', 'min:0'];
             if ($book->total_pages !== null) {
                 $pageRules[] = 'max:'.$book->total_pages;
@@ -66,6 +73,7 @@ class Book extends Model
 
             Validator::make($book->getAttributes(), [
                 'title' => ['required', 'string', 'max:255'],
+                'edition' => ['nullable', 'string', 'max:255'],
                 'total_pages' => ['nullable', 'integer', 'min:1'],
                 'current_page' => $pageRules,
                 'rating' => ['nullable', 'integer', 'between:1,5'],

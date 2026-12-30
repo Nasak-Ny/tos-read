@@ -114,7 +114,7 @@ new #[Title('My Library')] class extends Component {
     {
         $reader = auth()->user();
         $books = $reader->books()->select([
-            'id', 'user_id', 'title', 'author', 'status', 'cover_color', 'cover_path',
+            'id', 'user_id', 'title', 'edition', 'author', 'status', 'cover_color', 'cover_path',
             'rating', 'is_favorite', 'current_page', 'total_pages',
         ]);
         $search = trim(mb_substr($this->search, 0, 255));
@@ -125,6 +125,7 @@ new #[Title('My Library')] class extends Component {
 
             $books->where(function (Builder $query) use ($pattern, $isbn): void {
                 $query->whereRaw("title LIKE ? ESCAPE '!'", [$pattern])
+                    ->orWhereRaw("edition LIKE ? ESCAPE '!'", [$pattern])
                     ->orWhereRaw("author LIKE ? ESCAPE '!'", [$pattern]);
 
                 if ($isbn !== '%%') {

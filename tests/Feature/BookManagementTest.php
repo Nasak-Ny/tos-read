@@ -187,3 +187,36 @@ test('deleting a book never removes a shared file or a path outside the cover di
 
     Storage::disk('local')->assertExists(['covers/keep.webp', 'documents/keep.png']);
 });
+
+test('an edition can be saved, edited and cleared without changing the book title', function () {
+    $reader = User::factory()->create();
+    Livewire::actingAs($reader)->test('pages::book-form')
+        ->assertSeeInOrder(['Book title', 'Edition (optional)', 'Author'])
+        ->assertSee('e.g. Second Edition')
+        ->set('title', 'The Quiet Hour')->set('edition', '  បោះពុម្ពលើកទី២  ')
+        ->call('save')->assertHasNoErrors();
+
+    $book = $reader->books()->sole();
+    expect($book->edition)->toBe('បោះពុម្ពលើកទី២');
+
+    Livewire::test('pages::book-form', ['book' => $book])
+        ->assertSet('edition', $book->edition)
+        ->set('edition', 'Revised and Expanded Edition')->call('save')->assertHasNoErrors();
+    expect($book->refresh()->edition)->toBe('Revised and Expanded Edition');
+
+    Livewire::test('pages::book-form', ['book' => $book])
+        ->set('edition', " \t\u{3000} ")->call('save')->assertHasNoErrors();
+    expect($book->refresh()->edition)->toBeNull();
+    expect($book->title)->toBe('The Quiet Hour');
+});
+
+test('the edition limit counts Unicode characters', function () {
+    $reader = User::factory()->create();
+    $edition = str_repeat('書', 255);
+
+    Livewire::actingAs($reader)->test('pages::book-form')
+        ->set('title', 'Essays')->set('edition', $edition.'a')->call('save')->assertHasErrors(['edition' => 'max'])
+        ->set('edition', $edition)->call('save')->assertHasNoErrors();
+
+    expect($reader->books()->sole()->edition)->toBe($edition);
+});

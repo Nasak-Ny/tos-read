@@ -160,3 +160,17 @@ test('private cover contents are available only to the verified book owner', fun
     Storage::disk('local')->put($book->cover_path, '<script>alert(1)</script>');
     $this->get($url)->assertNotFound();
 });
+
+test('edition search distinguishes copies with the same title and respects ownership', function () {
+    $reader = User::factory()->create();
+    $book = Book::factory()->for($reader)->create(['title' => 'Reflections', 'edition' => 'Tenth Anniversary Edition']);
+    Book::factory()->for($reader)->create(['title' => 'Reflections', 'edition' => 'Second Edition']);
+    Book::factory()->create(['edition' => 'Private anniversary copy']);
+
+    Livewire::actingAs($reader)->test('pages::library')
+        ->assertSeeText('Second Edition')
+        ->set('search', 'anniversary')
+        ->assertViewHas('books', fn ($books) => $books->sole()->is($book))
+        ->assertSeeText('Tenth Anniversary Edition')
+        ->assertDontSeeText('Private anniversary copy');
+});

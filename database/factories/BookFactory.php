@@ -15,6 +15,7 @@ class BookFactory extends Factory
         return [
             'user_id' => User::factory(),
             'title' => fake()->sentence(3),
+            'edition' => null,
         ];
     }
 }

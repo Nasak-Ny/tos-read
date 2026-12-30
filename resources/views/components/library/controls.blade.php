@@ -15,8 +15,8 @@
 <div class="library-tools my-5 grid min-w-0 items-center gap-3 sm:mb-8 lg:gap-4" role="group" aria-label="{{ __('Library controls') }}">
     <div class="library-search relative min-w-0">
         <x-ui.icon name="search" class="pointer-events-none absolute start-3 top-3 size-5 text-muted" />
-        <x-ui.input type="search" enterkeyhint="search" title="{{ __('Search by title, author or ISBN') }}" wire:model.live.debounce.300ms="search" maxlength="255" class="ps-10"
-            aria-label="{{ __('Search by title, author or ISBN') }}" placeholder="{{ __('Search books…') }}" />
+        <x-ui.input type="search" enterkeyhint="search" title="{{ __('Search by title, author, edition or ISBN') }}" wire:model.live.debounce.300ms="search" maxlength="255" class="ps-10"
+            aria-label="{{ __('Search by title, author, edition or ISBN') }}" placeholder="{{ __('Search books…') }}" />
     </div>
 
     <div class="library-genre min-w-0">
