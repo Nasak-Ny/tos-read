@@ -5,6 +5,22 @@
         @case('chevron-up')
             <path d="m6 15 6-6 6 6" />
             @break
+        @case('search')
+            <circle cx="10.5" cy="10.5" r="7.5" /><path d="m16 16 5 5" />
+            @break
+        @case('heart')
+            <path d="M20.8 4.9a5.5 5.5 0 0 0-7.8 0L12 6l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.3a5.5 5.5 0 0 0 0-7.8Z" />
+            @break
+        @case('grid')
+            <rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" />
+            <rect x="3" y="14" width="7" height="7" rx="1" /><rect x="14" y="14" width="7" height="7" rx="1" />
+            @break
+        @case('list')
+            <path d="M8 5h13M8 12h13M8 19h13M3 5h.5M3 12h.5M3 19h.5" />
+            @break
+        @case('star')
+            <path d="m12 2 3 6.35 7 1-5.1 4.9 1.2 7-6.1-3.3-6.1 3.3 1.2-7L2 9.35l7-1L12 2Z" />
+            @break
         @case('home')
             <path d="m2 11 10-9 10 9m-18-1v11h6v-7h4v7h6V10" />
             @break

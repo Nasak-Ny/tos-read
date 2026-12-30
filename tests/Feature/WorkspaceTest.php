@@ -18,7 +18,7 @@ test('the overview welcomes the signed-in reader with an empty library', functio
         ->assertSee('images/landing/book-stack.webp')
         ->assertSee(route('logout'))
         ->assertDontSee('images/landing/books/')
-        ->assertDontSee('href="'.url('/library').'"', false)
+        ->assertSee('href="'.route('library').'"', false)
         ->assertDontSee('href="'.url('/notes').'"', false)
         ->assertDontSee('href="'.url('/vocabulary').'"', false)
         ->assertDontSee('href="'.url('/review').'"', false)

@@ -6,6 +6,10 @@
             </a>
         </li>
         <li aria-hidden="true"><x-ui.icon name="chevron-right" class="size-4 text-muted" /></li>
-        <li aria-current="page">{{ request()->is('settings/*') ? __('Settings') : __('Overview') }}</li>
+        <li aria-current="page">{{ match (true) {
+            request()->routeIs('library') => __('My Library'),
+            request()->is('settings/*') => __('Settings'),
+            default => __('Overview'),
+        } }}</li>
     </ol>
 </nav>

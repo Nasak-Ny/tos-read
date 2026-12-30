@@ -1,0 +1,322 @@
+.library {
+    container-type: inline-size;
+}
+
+.library .ui-control {
+    @apply min-w-0 border-line bg-transparent sm:text-sm;
+}
+
+.library .ui-control:focus-visible {
+    @apply border-primary;
+}
+
+.library-tabs button {
+    @apply relative min-h-11 px-1 text-sm font-medium text-muted hover:text-primary sm:px-4 sm:text-base;
+}
+
+.library-tabs button[aria-pressed='true'] {
+    @apply font-semibold text-primary;
+}
+
+.library-tabs button[aria-pressed='true']::after {
+    @apply absolute inset-x-0 -bottom-px h-[3px] rounded-full bg-[#c77b1a] dark:bg-honey;
+    content: '';
+}
+
+.library-tools {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+        'search search'
+        'genre sort'
+        'favorites views';
+}
+
+.library-search { grid-area: search; }
+.library-genre { grid-area: genre; }
+.library-sort { grid-area: sort; }
+.library-views { grid-area: views; }
+
+.library-favorites {
+    grid-area: favorites;
+    justify-self: start;
+}
+
+.library-favorites:has(:checked) svg {
+    fill: var(--ui-primary);
+    color: var(--ui-primary);
+}
+
+@container (width >= 38rem) {
+    .library-tools {
+        grid-template-columns: minmax(0, 1fr) 12rem auto;
+        grid-template-areas:
+            'search genre genre'
+            'favorites sort views';
+    }
+}
+
+@container (width >= 57rem) {
+    .library-tools {
+        grid-template-columns: minmax(13rem, 1.8fr) minmax(9rem, 1fr) auto minmax(11.5rem, 1fr) auto;
+        grid-template-areas: 'search genre favorites sort views';
+    }
+
+    .library-favorites {
+        @apply justify-self-stretch border-e border-line pe-4;
+    }
+}
+
+.library-shelf {
+    @apply grid grid-cols-2 gap-x-5 gap-y-8 pt-2 sm:gap-x-8 sm:gap-y-10;
+}
+
+@container (width >= 36rem) {
+    .library-shelf { @apply grid-cols-3; }
+}
+
+@container (width >= 49rem) {
+    .library-shelf { @apply grid-cols-4; }
+}
+
+@container (width >= 72rem) {
+    .library-shelf { @apply grid-cols-5; }
+}
+
+@container (width >= 90rem) {
+    .library-shelf { @apply grid-cols-6; }
+}
+
+.library-book {
+    @apply relative grid min-w-0 content-start items-center gap-x-2 gap-y-1.5;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+        'cover cover'
+        'metadata favorite'
+        'status status'
+        'progress progress';
+}
+
+.library-book .book-stage {
+    grid-area: cover;
+    width: min(79%, 12rem);
+    margin-bottom: 0.875rem;
+}
+
+.library-book .book-object {
+    --book-depth: clamp(9px, 1.5vw, 23px);
+
+}
+
+.library-book img.book-front {
+    object-fit: cover;
+}
+
+.library-book .book-fallback {
+    padding: 0;
+    background:
+        linear-gradient(90deg, rgb(0 0 0 / 30%), transparent 3%, rgb(0 0 0 / 17%) 4%, transparent 7%, transparent 96%, rgb(0 0 0 / 10%)),
+        repeating-linear-gradient(30deg, transparent 0 2px, rgb(255 255 255 / 3%) 2px 3px),
+        var(--book-cover);
+}
+
+.library-cover {
+    @apply absolute grid items-center justify-items-center font-editorial;
+    inset: 5% 7% 5% 9%;
+    padding: 5%;
+    grid-template-rows: 1fr auto 1fr;
+    border: 1px solid color-mix(in srgb, currentColor 40%, transparent);
+    outline: 1px solid color-mix(in srgb, currentColor 24%, transparent);
+    outline-offset: -3px;
+    overflow-wrap: anywhere;
+}
+
+.library-ornament {
+    display: flex;
+    align-items: center;
+    gap: 4cqi;
+    font-size: 10cqi;
+}
+
+.library-ornament::before,
+.library-ornament::after {
+    width: 14cqi;
+    height: 1px;
+    background-color: currentColor;
+    opacity: 0.65;
+    content: '';
+}
+
+.library-cover-title {
+    @apply line-clamp-4 text-balance;
+    font-size: 16.5cqi;
+    line-height: 1.02;
+}
+
+.library-cover-author {
+    @apply line-clamp-2 font-sans font-medium tracking-wide;
+    font-size: 8.2cqi;
+    line-height: 1.25;
+}
+
+.library-metadata { grid-area: metadata; }
+.library-status { grid-area: status; }
+.library-progress { grid-area: progress; }
+.library-favorite { grid-area: favorite; }
+.library-rating { grid-area: rating; }
+
+.library-status span {
+    background: var(--color-sage);
+}
+
+.library-status [data-status='reading'] { background: #608564; }
+.library-status [data-status='plan_to_read'] { background: #db972c; }
+.library-status [data-status='completed'] { @apply bg-primary; }
+.library-status [data-status='dropped'] { @apply bg-danger; }
+
+.library-favorite:not(.text-muted) {
+    color: #a65124;
+}
+
+.dark .library-favorite:not(.text-muted) {
+    color: var(--color-honey);
+}
+
+.library-columns,
+.library-pages,
+.library-unknown,
+.library-rating {
+    display: none;
+}
+
+.library-measure {
+    @apply flex items-center gap-3 text-sm tabular-nums;
+}
+
+.library-list .library-shelf {
+    @apply block pt-0;
+}
+
+.library-list .library-book {
+    @apply gap-x-3 border-b border-line py-4;
+    grid-template-columns: 3.5rem minmax(0, 1fr) auto;
+    grid-template-areas:
+        'cover metadata favorite'
+        'cover status rating'
+        'cover progress progress';
+}
+
+.library-list .book-stage {
+    width: 88%;
+    margin: 0;
+}
+
+.library-list .book-object {
+    --book-depth: 6px;
+}
+
+.library-list .library-metadata h2 {
+    font-size: 1.35rem;
+}
+
+.library-list .library-rating {
+    @apply flex items-center justify-end gap-0.5 text-[#a55c18] dark:text-honey;
+}
+
+.library-list .library-favorite {
+    justify-self: end;
+}
+
+.library-list .library-progress:has(.library-unknown) {
+    display: none;
+}
+
+@container (width >= 42rem) {
+    .library-list :is(.library-book, .library-columns) {
+        @apply grid gap-x-3 px-3;
+        grid-template-columns: 3.5rem minmax(0, 1.5fr) minmax(7rem, 0.92fr) minmax(7rem, 1.2fr) 6rem 1.5rem;
+        grid-template-areas: 'cover metadata status progress rating favorite';
+    }
+
+    .library-list .library-columns {
+        @apply items-center rounded-control bg-primary/5 py-2 text-sm font-semibold;
+    }
+
+    .library-columns span:first-child { grid-column: span 2; }
+
+    .library-list .library-status {
+        @apply w-fit rounded-full bg-primary/10 px-3 py-1.5;
+    }
+
+    .library-list .library-status span {
+        display: none;
+    }
+
+    .library-list .library-progress:has(.library-unknown),
+    .library-list .library-unknown {
+        display: block;
+    }
+
+    .library-list .library-rating {
+        justify-content: start;
+    }
+
+    .library-list .library-measure {
+        @apply grid grid-cols-[auto_minmax(0,1fr)] gap-x-1 gap-y-1.5;
+    }
+
+    .library-list .library-progress progress {
+        @apply order-last col-span-2 w-full max-w-56;
+    }
+
+    .library-list .library-pages {
+        @apply block text-xs;
+        overflow-wrap: anywhere;
+    }
+}
+
+@container (width < 23rem) {
+    .library-heading > div {
+        @apply mb-4 flex items-center justify-between gap-1;
+    }
+
+    .library-heading h1 {
+        font-size: 1.9rem;
+    }
+
+    .library-heading button {
+        @apply gap-1 px-2 text-sm;
+    }
+
+    .library-tools {
+        grid-template-columns: minmax(0, 1fr) minmax(8.875rem, 1fr);
+    }
+
+    .library-tools select.ui-control {
+        @apply ps-2 pe-6 text-[0.8125rem];
+    }
+
+    .library .library-tools select + svg {
+        inset-inline-end: 0.375rem;
+    }
+
+    .library-list .library-book {
+        grid-template-columns: 3rem minmax(0, 1fr) auto;
+        column-gap: 0.5rem;
+    }
+
+    .library-tools .ui-control {
+        @apply text-sm;
+    }
+
+    .library-favorites {
+        @apply gap-1.5 text-[0.8125rem];
+    }
+
+    .library-favorites svg {
+        display: none;
+    }
+
+    .library-list .library-rating svg {
+        @apply size-3;
+    }
+}

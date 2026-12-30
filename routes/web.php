@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\LibraryCoverController;
+use App\Models\Book;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Route;
 
@@ -14,5 +16,10 @@ Route::get('/design-system', function (): View {
 Route::view('/dashboard', 'dashboard')
     ->middleware(['auth', 'verified'])
     ->name('dashboard');
+
+Route::middleware(['auth', 'verified'])->group(function (): void {
+    Route::livewire('/library', 'pages::library')->can('viewAny', Book::class)->name('library');
+    Route::get('/library/{book}/cover', LibraryCoverController::class)->whereNumber('book')->name('library.cover');
+});
 
 require __DIR__.'/settings.php';
